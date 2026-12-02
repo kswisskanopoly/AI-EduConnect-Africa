@@ -1,49 +1,237 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI EduConnect Africa</title>
+  <meta name="description" content="AI EduConnect Africa helps learners explore study support, digital skills and career readiness.">
+  <title>AI EduConnect Africa | Learn, Grow, Connect</title>
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 0;
-      background: #f4f7fb;
-      color: #183153;
-      text-align: center;
+    :root {
+      --navy: #102b46;
+      --blue: #145da0;
+      --teal: #0c8b83;
+      --gold: #f2b84b;
+      --ink: #1c2c3d;
+      --muted: #607286;
+      --paper: #f4f8fc;
+      --white: #fff;
+      --line: #dce6ef;
+      --shadow: 0 14px 38px rgba(16,43,70,.09);
     }
-    header {
-      background: #123b63;
-      color: white;
-      padding: 55px 20px;
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif; background: var(--paper); color: var(--ink); line-height: 1.6; }
+    a { color: inherit; }
+    .wrap { width: min(1100px, calc(100% - 36px)); margin: auto; }
+    .topbar { background: var(--navy); color: #eaf3fb; font-size: .88rem; padding: 9px 0; }
+    .topbar .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    nav { background: rgba(255,255,255,.96); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; backdrop-filter: blur(10px); }
+    .navinner { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; font-weight: 800; color: var(--navy); }
+    .brandmark { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; color: white; background: linear-gradient(135deg,var(--blue),var(--teal)); font-weight: 900; }
+    .navlinks { display: flex; gap: 22px; align-items: center; font-size: .94rem; }
+    .navlinks a { text-decoration: none; color: #42566a; font-weight: 650; }
+    .navlinks a:hover { color: var(--blue); }
+    .btn { display: inline-flex; justify-content: center; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 11px; border: 0; background: var(--blue); color: white; text-decoration: none; font: inherit; font-weight: 750; cursor: pointer; transition: transform .15s, background .15s; }
+    .btn:hover { background: #0e4b83; transform: translateY(-1px); }
+    .btn.secondary { background: white; color: var(--navy); border: 1px solid var(--line); }
+    .hero { background: radial-gradient(circle at 82% 20%, rgba(242,184,75,.22), transparent 28%), linear-gradient(125deg,#102b46,#14527b 60%,#0c827c); color: white; padding: 76px 0 82px; overflow: hidden; }
+    .hero-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 42px; align-items: center; }
+    .eyebrow { color: #bdece5; text-transform: uppercase; letter-spacing: .13em; font-size: .78rem; font-weight: 800; }
+    h1 { font-size: clamp(2.45rem,6vw,4.35rem); line-height: 1.08; letter-spacing: -.04em; margin: 15px 0 20px; max-width: 720px; }
+    .hero p { color: #e1edf6; font-size: 1.12rem; max-width: 630px; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 27px; }
+    .hero .btn.secondary { background: rgba(255,255,255,.12); color: white; border-color: rgba(255,255,255,.3); }
+    .hero-card { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); border-radius: 24px; padding: 26px; box-shadow: 0 22px 60px rgba(0,0,0,.13); }
+    .hero-card .orb { width: 58px; height: 58px; display: grid; place-items: center; border-radius: 18px; background: var(--gold); color: var(--navy); font-size: 1.7rem; margin-bottom: 18px; }
+    .hero-card h2 { margin: 0 0 8px; font-size: 1.35rem; }
+    .hero-card p { font-size: .97rem; margin: 0; }
+    .hero-points { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .pill { border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.09); border-radius: 99px; padding: 6px 11px; font-size: .82rem; }
+    section { padding: 68px 0; }
+    .section-head { max-width: 680px; margin-bottom: 30px; }
+    .kicker { color: var(--teal); font-weight: 850; text-transform: uppercase; letter-spacing: .12em; font-size: .77rem; }
+    h2 { color: var(--navy); font-size: clamp(1.8rem,4vw,2.5rem); line-height: 1.2; margin: 9px 0 12px; letter-spacing: -.025em; }
+    .section-head p { color: var(--muted); margin: 0; }
+    .cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+    .card { background: var(--white); border: 1px solid var(--line); border-radius: 17px; padding: 23px; box-shadow: var(--shadow); }
+    .card-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 13px; background: #e8f3fb; font-size: 1.35rem; margin-bottom: 15px; }
+    .card h3 { margin: 0 0 8px; color: var(--navy); font-size: 1.13rem; }
+    .card p { margin: 0; color: var(--muted); font-size: .95rem; }
+    .assistant-section { background: #eaf2f8; }
+    .assistant-shell { display: grid; grid-template-columns: .8fr 1.2fr; gap: 28px; align-items: start; }
+    .assistant-intro { padding-top: 12px; }
+    .assistant-intro p { color: var(--muted); }
+    .note { border-left: 4px solid var(--gold); background: #fff8e9; color: #684d1b; border-radius: 0 10px 10px 0; padding: 12px 14px; font-size: .88rem; margin-top: 18px; }
+    .chatbox { background: white; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); }
+    .chathead { padding: 17px 20px; background: var(--navy); color: white; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .chathead strong { display: block; }
+    .chathead small { color: #c7d9e8; }
+    .demo-tag { font-size: .72rem; background: rgba(255,255,255,.13); border-radius: 99px; padding: 5px 9px; white-space: nowrap; }
+    .messages { min-height: 220px; max-height: 350px; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 13px; }
+    .msg { max-width: 88%; padding: 12px 14px; border-radius: 14px; font-size: .94rem; white-space: pre-wrap; }
+    .msg.bot { align-self: flex-start; background: #edf4f9; color: #263c50; border-bottom-left-radius: 4px; }
+    .msg.user { align-self: flex-end; background: #145da0; color: white; border-bottom-right-radius: 4px; }
+    .suggestions { padding: 0 20px 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .suggestions button { border: 1px solid var(--line); background: white; color: #36516a; border-radius: 99px; padding: 7px 11px; cursor: pointer; font: inherit; font-size: .8rem; }
+    .suggestions button:hover { border-color: var(--teal); color: var(--teal); }
+    .composer { display: flex; gap: 9px; padding: 15px; border-top: 1px solid var(--line); }
+    .composer input { min-width: 0; flex: 1; border: 1px solid #cbd8e4; border-radius: 11px; padding: 12px 13px; font: inherit; outline: none; }
+    .composer input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(20,93,160,.12); }
+    .composer button { border: 0; border-radius: 11px; background: var(--teal); color: white; padding: 0 17px; font: inherit; font-weight: 750; cursor: pointer; }
+    .resources { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+    .resource { padding: 22px; border-radius: 16px; background: white; border: 1px solid var(--line); }
+    .resource span { font-size: .78rem; color: var(--teal); font-weight: 850; text-transform: uppercase; letter-spacing: .08em; }
+    .resource h3 { margin: 8px 0; color: var(--navy); }
+    .resource p { margin: 0; color: var(--muted); font-size: .93rem; }
+    .mission { background: var(--navy); color: white; text-align: center; }
+    .mission h2 { color: white; }
+    .mission p { color: #d2e0ec; max-width: 720px; margin: auto; }
+    footer { background: #0b2034; color: #c6d5e2; padding: 25px 0; font-size: .88rem; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    @media (max-width: 760px) {
+      .navlinks { gap: 12px; font-size: .83rem; }
+      .navlinks a:nth-child(2), .navlinks a:nth-child(3) { display: none; }
+      .hero { padding: 58px 0; }
+      .hero-grid, .assistant-shell { grid-template-columns: 1fr; }
+      .hero-card { max-width: 520px; }
+      .cards, .resources { grid-template-columns: 1fr; }
+      section { padding: 52px 0; }
+      .composer { flex-wrap: wrap; }
+      .composer input { flex-basis: 100%; }
+      .composer button { min-height: 44px; width: 100%; }
     }
-    main {
-      max-width: 750px;
-      margin: 35px auto;
-      padding: 25px;
-      background: white;
-      border-radius: 12px;
-    }
-    h1 { font-size: 2rem; }
-    footer { padding: 20px; color: #526477; }
   </style>
 </head>
 <body>
-  <header>
-    <h1>AI EduConnect Africa</h1>
-    <p>Empowering African Learners Through AI.</p>
+  <div class="topbar"><div class="wrap"><span>Education • Digital Skills • Responsible AI</span><span>Built for learners across Africa</span></div></div>
+  <nav>
+    <div class="wrap navinner">
+      <a class="brand" href="#home"><span class="brandmark">E+</span><span>AI EduConnect Africa</span></a>
+      <div class="navlinks"><a href="#about">About</a><a href="#assistant">Learning Assistant</a><a href="#resources">Resources</a><a class="btn" href="#assistant">Try the demo</a></div>
+    </div>
+  </nav>
+  <header class="hero" id="home">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">Empowering African Learners Through AI</div>
+        <h1>Learn with confidence. Build skills for tomorrow.</h1>
+        <p>An education and digital skills initiative exploring how responsible AI can make learning support and useful opportunities more accessible to African learners.</p>
+        <div class="hero-actions"><a class="btn" href="#assistant">Explore the learning demo →</a><a class="btn secondary" href="#about">Discover our mission</a></div>
+      </div>
+      <div class="hero-card">
+        <div class="orb">✦</div>
+        <h2>Your learning journey, supported</h2>
+        <p>Explore study guidance, digital literacy topics and practical next steps in one welcoming place.</p>
+        <div class="hero-points"><span class="pill">Study support</span><span class="pill">Digital skills</span><span class="pill">Career readiness</span></div>
+      </div>
+    </div>
   </header>
-  <main>
-    <h2>About Our Project</h2>
-    <p>
-      AI EduConnect Africa is a proposed AI-powered education
-      and digital skills development assistant designed to
-      improve learning opportunities for African learners.
-    </p>
-    <h2>Our Mission</h2>
-    <p>Making education and digital skills more accessible through responsible AI.</p>
-  </main>
-  <footer>AI EduConnect Africa | Nigeria</footer>
+
+  <section id="about">
+    <div class="wrap">
+      <div class="section-head"><div class="kicker">About the project</div><h2>Learning opportunities should reach everyone.</h2><p>AI EduConnect Africa is a proposed AI-powered education and digital skills development assistant. The project focuses on practical learning support, inclusive access and responsible use of technology.</p></div>
+      <div class="cards">
+        <article class="card"><div class="card-icon">📘</div><h3>Understand your lessons</h3><p>Get clear explanations, study tips and step-by-step guidance for topics you are learning.</p></article>
+        <article class="card"><div class="card-icon">💻</div><h3>Grow digital confidence</h3><p>Discover foundational digital skills and ideas for practising them safely and effectively.</p></article>
+        <article class="card"><div class="card-icon">🌍</div><h3>Explore future pathways</h3><p>Find starting points for career exploration, further learning and personal development.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="assistant-section" id="assistant">
+    <div class="wrap assistant-shell">
+      <div class="assistant-intro">
+        <div class="kicker">Build Phase 2 prototype</div>
+        <h2>Meet the Learning Assistant demo.</h2>
+        <p>Choose a sample question or type your own. This first version demonstrates the intended learning experience with prepared guidance.</p>
+        <div class="note"><strong>Prototype notice:</strong> This is an early website demo, not yet connected to a live AI model. Do not enter personal, private or sensitive information.</div>
+      </div>
+      <div class="chatbox" aria-label="Learning assistant demo">
+        <div class="chathead"><div><strong>EduConnect Learning Assistant</strong><small>Learning support prototype</small></div><span class="demo-tag">DEMO MODE</span></div>
+        <div class="messages" id="messages" aria-live="polite">
+          <div class="msg bot">Hello! 👋 I'm the EduConnect demo assistant. Ask me about study techniques, digital skills or getting started with a learning goal.</div>
+        </div>
+        <div class="suggestions">
+          <button type="button" data-question="How can I create a study timetable?">Study timetable</button>
+          <button type="button" data-question="What are basic digital skills?">Basic digital skills</button>
+          <button type="button" data-question="How do I stay safe online?">Online safety</button>
+        </div>
+        <form class="composer" id="chatForm">
+          <input id="question" type="text" maxlength="500" placeholder="Ask a learning question..." aria-label="Your learning question" required>
+          <button type="submit">Ask</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section id="resources">
+    <div class="wrap">
+      <div class="section-head"><div class="kicker">Learning pathways</div><h2>Small steps can build lasting skills.</h2><p>These starter pathways show the kinds of resources the project aims to organise and develop.</p></div>
+      <div class="resources">
+        <article class="resource"><span>Pathway 01</span><h3>Effective study habits</h3><p>Planning, note-taking, revision routines and ways to ask better questions.</p></article>
+        <article class="resource"><span>Pathway 02</span><h3>Digital foundations</h3><p>Computer basics, internet research, online collaboration and digital responsibility.</p></article>
+        <article class="resource"><span>Pathway 03</span><h3>Career exploration</h3><p>Identify interests, explore career areas and plan practical learning goals.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="mission">
+    <div class="wrap"><div class="kicker">Our mission</div><h2>Empowering African Learners Through AI.</h2><p>We aim to support more inclusive learning opportunities by combining educational insight, accessible digital resources and responsible innovation.</p></div>
+  </section>
+
+  <footer><div class="wrap"><span>© <span id="year"></span> AI EduConnect Africa</span><span>Project prototype • Nigeria</span></div></footer>
+
+  <script>
+    const messages = document.getElementById('messages');
+    const form = document.getElementById('chatForm');
+    const input = document.getElementById('question');
+
+    function addMessage(text, who) {
+      const bubble = document.createElement('div');
+      bubble.className = 'msg ' + who;
+      bubble.textContent = text;
+      messages.appendChild(bubble);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function demoAnswer(question) {
+      const q = question.toLowerCase();
+      if (q.includes('timetable') || q.includes('study plan') || q.includes('organise') || q.includes('organize')) {
+        return 'Here is a simple way to make a study timetable:\n\n1. List the subjects or skills you need to study.\n2. Set a realistic goal for each one.\n3. Choose short study sessions and include breaks.\n4. Put difficult topics when you feel most alert.\n5. Review your progress at the end of each week.\n\nTip: Start with a timetable you can maintain, then improve it gradually.';
+      }
+      if (q.includes('digital skill') || q.includes('computer') || q.includes('digital literacy')) {
+        return 'Digital skills are abilities that help you use technology confidently and responsibly. Useful foundations include:\n\n• Using a computer or smartphone\n• Searching for and checking information online\n• Creating documents and presentations\n• Communicating and collaborating online\n• Protecting accounts and personal information\n\nChoose one skill, practise it with a small task, and build from there.';
+      }
+      if (q.includes('safe online') || q.includes('cyber') || q.includes('password') || q.includes('scam')) {
+        return 'Good online safety habits include:\n\n1. Use a unique, strong password for each important account.\n2. Turn on two-step verification where available.\n3. Do not share passwords or one-time codes.\n4. Check links and sender addresses before opening them.\n5. Keep your apps and devices updated.\n6. Ask a trusted person if a message or offer feels suspicious.';
+      }
+      if (q.includes('career') || q.includes('job') || q.includes('future')) {
+        return 'A practical way to explore a career is to connect your interests with skills people use at work:\n\n1. Write down subjects and activities you enjoy.\n2. Research two or three related career areas.\n3. Note the skills and qualifications they commonly require.\n4. Choose one beginner course or project to try.\n5. Speak with a teacher, mentor or professional for guidance.\n\nCareer paths can change, so treat this as exploration rather than a fixed decision.';
+      }
+      if (q.includes('math') || q.includes('mathematics')) {
+        return 'For a difficult mathematics topic, try this learning routine:\n\n1. Identify the exact step you do not understand.\n2. Review the definition and one worked example.\n3. Solve a similar problem slowly, showing each step.\n4. Check your answer and correct mistakes.\n5. Try a new problem without looking at the example.\n\nIf you share the topic (not private information), I can help break it into smaller steps in a future connected version.';
+      }
+      return 'Thanks for your question! This early prototype currently has prepared guidance for study planning, digital skills, online safety and career exploration. Try one of the sample questions above, or make your question more specific. A future version is planned to connect to an AI learning model and verified learning resources.';
+    }
+
+    form.addEventListener('submit', function(event) {
+      event.preventDefault();
+      const question = input.value.trim();
+      if (!question) return;
+      addMessage(question, 'user');
+      addMessage(demoAnswer(question), 'bot');
+      input.value = '';
+      input.focus();
+    });
+
+    document.querySelectorAll('[data-question]').forEach(function(button) {
+      button.addEventListener('click', function() {
+        input.value = button.dataset.question;
+        form.requestSubmit();
+      });
+    });
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
 </body>
 </html>
