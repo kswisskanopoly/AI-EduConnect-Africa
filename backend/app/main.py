@@ -5,6 +5,7 @@ unavailable until a reviewed AI provider integration is configured.
 """
 
 from fastapi import FastAPI, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.providers import ProviderNotConfigured, ProviderTimeout, ProviderUnavailable, generate_answer
@@ -18,6 +19,17 @@ app = FastAPI(
         "boundary; live AI is not yet configured."
     ),
     version="0.2.0",
+)
+
+# Browser access is limited to explicitly configured origins. CORS is not
+# authentication; deployment-level abuse controls are still required.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=list(load_ai_settings().cors_allowed_origins),
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+    max_age=600,
 )
 
 
