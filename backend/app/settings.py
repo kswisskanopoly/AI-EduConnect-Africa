@@ -1,12 +1,47 @@
-"""Environment-based AI provider configuration.
+"""Environment-based AI provider and browser-origin configuration.
 
 This module only reads configuration. It does not make network requests or
 send learner questions to an AI provider.
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 import os
-from collections.abc import Mapping
+from urllib.parse import urlsplit
+
+
+DEFAULT_CORS_ALLOWED_ORIGINS = ("https://kswisskanopoly.github.io",)
+
+
+def parse_allowed_origins(value: str) -> tuple[str, ...]:
+    """Parse a strict comma-separated list of HTTP(S) origins.
+
+    Wildcards, credentials, paths, query strings, and fragments are rejected.
+    An empty value disables cross-origin browser access.
+    """
+    origins: list[str] = []
+    for item in value.split(","):
+        candidate = item.strip()
+        if not candidate:
+            continue
+        if candidate == "*" or "://" not in candidate:
+            raise ValueError("CORS origins must be explicit HTTP(S) origins.")
+        parsed = urlsplit(candidate)
+        if (
+            parsed.scheme not in {"http", "https"}
+            or not parsed.netloc
+            or parsed.username is not None
+            or parsed.password is not None
+            or parsed.path not in {"", "/"}
+            or parsed.query
+            or parsed.fragment
+            or "*" in parsed.netloc
+        ):
+            raise ValueError("CORS origins must be explicit HTTP(S) origins.")
+        origin = f"{parsed.scheme}://{parsed.netloc}"
+        if origin not in origins:
+            origins.append(origin)
+    return tuple(origins)
 
 
 @dataclass(frozen=True)
@@ -16,6 +51,7 @@ class AISettings:
     provider: str = "none"
     openai_api_key: str | None = field(default=None, repr=False)
     openai_model: str | None = None
+    cors_allowed_origins: tuple[str, ...] = DEFAULT_CORS_ALLOWED_ORIGINS
 
     @property
     def openai_configured(self) -> bool:
@@ -30,14 +66,21 @@ class AISettings:
 def load_ai_settings(
     environ: Mapping[str, str] | None = None,
 ) -> AISettings:
-    """Load AI settings from environment variables without exposing secrets."""
+    """Load AI and CORS settings without exposing secrets."""
     values = os.environ if environ is None else environ
     provider = values.get("AI_PROVIDER", "none").strip().lower() or "none"
     api_key = values.get("OPENAI_API_KEY", "").strip() or None
     model = values.get("OPENAI_MODEL", "").strip() or None
+    origins = parse_allowed_origins(
+        values.get(
+            "CORS_ALLOWED_ORIGINS",
+            ",".join(DEFAULT_CORS_ALLOWED_ORIGINS),
+        )
+    )
 
     return AISettings(
         provider=provider,
         openai_api_key=api_key,
         openai_model=model,
+        cors_allowed_origins=origins,
     )
