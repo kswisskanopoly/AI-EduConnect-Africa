@@ -8,6 +8,7 @@ import hashlib
 import os
 
 from fastapi import HTTPException, Request, status
+from redis.exceptions import RedisError
 
 
 @dataclass(frozen=True)
@@ -69,12 +70,18 @@ async def enforce_assistant_rate_limit(request: Request) -> None:
     client_host = request.client.host if request.client else "unknown"
     client_digest = hashlib.sha256(client_host.encode("utf-8")).hexdigest()
     key = f"ai-educonnect:rate-limit:assistant:{client_digest}"
-    count, ttl = await redis_client.eval(
-        _INCREMENT_SCRIPT,
-        1,
-        key,
-        settings.window_seconds,
-    )
+    try:
+        count, ttl = await redis_client.eval(
+            _INCREMENT_SCRIPT,
+            1,
+            key,
+            settings.window_seconds,
+        )
+    except RedisError:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Request protection is temporarily unavailable.",
+        ) from None
     if int(count) > settings.requests:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
