@@ -74,9 +74,12 @@ def test_generate_answer_rejects_empty_provider_output(monkeypatch):
 
 def test_generate_answer_maps_connection_error_without_exposing_details(monkeypatch):
     import app.providers as providers
+    import httpx
     from openai import APIConnectionError
 
-    fake = FakeClient(error=APIConnectionError(request=None))
+    # The SDK exception requires a real request object; None raises before
+    # the provider adapter can handle the simulated connection failure.
+    fake = FakeClient(error=APIConnectionError(request=httpx.Request("GET", "https://example.test")))
     monkeypatch.setattr(providers, "AsyncOpenAI", lambda **kwargs: fake)
 
     with pytest.raises(ProviderUnavailable):
