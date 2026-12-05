@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.providers import ProviderNotConfigured, ProviderTimeout, ProviderUnavailable, generate_answer
 from app.rate_limit import enforce_assistant_rate_limit, load_rate_limit_settings
+from app.request_size import RequestSizeLimitMiddleware
 from app.settings import load_ai_settings
 
 @asynccontextmanager
@@ -47,6 +48,10 @@ app = FastAPI(
     ),
     version="0.2.0",
 )
+
+# Bound request bodies before parsing; CORS remains the outer middleware so
+# browser clients also receive CORS headers on size-limit errors.
+app.add_middleware(RequestSizeLimitMiddleware)
 
 # Browser access is limited to explicitly configured origins. CORS is not
 # authentication; deployment-level abuse controls are still required.

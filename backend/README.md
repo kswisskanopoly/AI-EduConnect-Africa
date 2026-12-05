@@ -9,6 +9,7 @@ This directory contains a separate Python API foundation for AI EduConnect Afric
 - Validated assistant request boundary (`POST /api/v1/assistant/respond`).
 - Environment-based configuration preparation for a future OpenAI integration.
 - Strict CORS allowlist for the published GitHub Pages origin; additional origins must be explicitly configured.
+- HTTP request-body limit of 16 KiB, enforced before application parsing.
 - Automated tests for health, status, request validation, and AI configuration.
 - The OpenAI Responses API adapter is available when server-side configuration is complete; automated tests use mocked responses and do not make paid API calls.
 - No user accounts, database, or learner records are included.
@@ -101,7 +102,7 @@ python -m pytest -q
 - CORS allows only the exact origin list in `CORS_ALLOWED_ORIGINS`; it is a browser policy, not authentication or protection against direct API clients.
 - Only `GET` and `POST` methods and the `Content-Type` request header are allowed by CORS.
 - Configure any additional production website origin explicitly in the hosting environment; never use `*`.
-- Rate limiting, request-size limits, logging, privacy, hosting, and other production security controls still require review before connecting the public website.
+- Logging, privacy, hosting, and other production security controls still require review before connecting the public website.
 - The status endpoint intentionally reports that live AI is not connected.
 
 ## Shared rate limiting and abuse protection
@@ -120,3 +121,8 @@ When enabled, the API checks Redis at startup and refuses to start if the shared
 The limiter uses the direct network peer address and does not trust caller-supplied `X-Forwarded-For` headers. Behind a reverse proxy or Cloudflare, configure and validate trusted-proxy client-IP handling before production; otherwise requests may be grouped under the proxy address. Do not blindly trust forwarded headers from arbitrary clients.
 
 This is one layer of abuse protection, not user authentication, a guarantee against distributed abuse, or a substitute for platform-level firewall/WAF controls, request-size limits, monitoring, and cost controls. Keep rate limiting disabled until a shared Redis service and trusted deployment network are configured. The default local/test configuration makes no Redis connection.
+
+
+## HTTP request-size protection
+
+The API rejects HTTP request bodies larger than **16 KiB (16,384 bytes)** with HTTP 413 before passing the body to route handlers. The limit is checked against the declared Content-Length when present and against the actual streamed body, so clients cannot bypass it by omitting or understating that header. Request bodies are buffered only up to the configured limit. This protects the backend from unexpectedly large payloads; it does not replace edge-level limits at the hosting provider or a WAF.
