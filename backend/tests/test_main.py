@@ -123,3 +123,40 @@ def test_assistant_maps_provider_failure_to_502(monkeypatch):
     response = client.post("/api/v1/assistant/respond", json={"question": "Explain photosynthesis."})
     assert response.status_code == 502
     assert "temporarily unavailable" in response.json()["detail"]
+
+
+
+def test_cors_allows_the_configured_github_pages_origin():
+    response = client.get(
+        "/health",
+        headers={"Origin": "https://kswisskanopoly.github.io"},
+    )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "https://kswisskanopoly.github.io"
+    assert response.headers["access-control-allow-credentials"] == "false"
+
+
+def test_cors_does_not_allow_an_unlisted_origin():
+    response = client.get(
+        "/health",
+        headers={"Origin": "https://untrusted.example"},
+    )
+
+    assert response.status_code == 200
+    assert "access-control-allow-origin" not in response.headers
+
+
+def test_cors_preflight_allows_only_configured_origin_and_supported_method():
+    response = client.options(
+        "/api/v1/assistant/respond",
+        headers={
+            "Origin": "https://kswisskanopoly.github.io",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "https://kswisskanopoly.github.io"
+    assert "POST" in response.headers["access-control-allow-methods"]
