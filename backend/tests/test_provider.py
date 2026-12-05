@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-import pytest
+import asyncio
 
 from app.providers import (
     ProviderNotConfigured,
@@ -33,8 +33,7 @@ class FakeClient:
         self.closed = True
 
 
-@pytest.mark.asyncio
-async def test_generate_answer_uses_responses_api_and_closes_client(monkeypatch):
+def test_generate_answer_uses_responses_api_and_closes_client(monkeypatch):
     import app.providers as providers
 
     fake = FakeClient(response=SimpleNamespace(output_text="  Learn step by step.  "))
@@ -45,7 +44,7 @@ async def test_generate_answer_uses_responses_api_and_closes_client(monkeypatch)
         openai_api_key="test-key",
         openai_model="test-model",
     )
-    answer = await generate_answer("Explain fractions.", settings)
+    answer = asyncio.run(generate_answer("Explain fractions.", settings))
 
     assert answer == "Learn step by step."
     assert fake.responses.kwargs["model"] == "test-model"
@@ -56,8 +55,12 @@ async def test_generate_answer_uses_responses_api_and_closes_client(monkeypatch)
 
 @pytest.mark.asyncio
 async def test_generate_answer_rejects_missing_configuration():
-    with pytest.raises(ProviderNotConfigured):
-        await generate_answer("Explain fractions.", AISettings())
+    try:
+        asyncio.run(generate_answer("Explain fractions.", AISettings()))
+    except ProviderNotConfigured:
+        pass
+    else:
+        raise AssertionError("Expected ProviderNotConfigured")
 
 
 @pytest.mark.asyncio
@@ -72,8 +75,12 @@ async def test_generate_answer_rejects_empty_provider_output(monkeypatch):
         openai_model="test-model",
     )
 
-    with pytest.raises(ProviderUnavailable):
-        await generate_answer("Explain fractions.", settings)
+    try:
+        asyncio.run(generate_answer("Explain fractions.", settings))
+    except ProviderUnavailable:
+        pass
+    else:
+        raise AssertionError("Expected ProviderUnavailable")
     assert fake.closed is True
 
 
