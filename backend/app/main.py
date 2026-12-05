@@ -1,15 +1,20 @@
-"""Minimal, non-AI backend foundation for AI EduConnect Africa."""
+"""Backend foundation for AI EduConnect Africa.
 
-from fastapi import FastAPI
-from pydantic import BaseModel
+The assistant request endpoint validates input but deliberately remains
+unavailable until a reviewed AI provider integration is configured.
+"""
+
+from fastapi import FastAPI, HTTPException, status
+from pydantic import BaseModel, ConfigDict, Field
 
 app = FastAPI(
     title="AI EduConnect Africa API",
     description=(
-        "A separate backend foundation for the AI EduConnect Africa project. "
-        "This initial version provides health and capability-status endpoints only."
+        "A separate backend foundation for AI EduConnect Africa. "
+        "It provides operational status and a validated assistant request "
+        "boundary; live AI is not yet configured."
     ),
-    version="0.1.0",
+    version="0.2.0",
 )
 
 
@@ -22,6 +27,18 @@ class AssistantStatusResponse(BaseModel):
     available: bool
     live_ai_connected: bool
     message: str
+
+
+class AssistantRequest(BaseModel):
+    """A learner question accepted by the future assistant service."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    question: str = Field(
+        min_length=1,
+        max_length=1000,
+        description="A learner's question, limited to 1,000 characters.",
+    )
 
 
 @app.get("/health", response_model=HealthResponse, tags=["Operations"])
@@ -43,5 +60,18 @@ async def assistant_status() -> AssistantStatusResponse:
         message=(
             "The backend foundation is running. Live AI integration has not "
             "been configured; the existing website prototype remains separate."
+        ),
+    )
+
+
+@app.post("/api/v1/assistant/respond", tags=["Assistant"])
+async def assistant_respond(request: AssistantRequest) -> None:
+    """Validate a question; return unavailable until a safe AI provider exists."""
+    # Do not return fabricated answers or silently fall back to demo content.
+    raise HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail=(
+            "The AI assistant is not configured yet. "
+            "No question has been sent to an AI provider."
         ),
     )
