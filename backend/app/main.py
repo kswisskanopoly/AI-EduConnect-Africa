@@ -7,6 +7,9 @@ unavailable until a reviewed AI provider integration is configured.
 from fastapi import FastAPI, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.providers import ProviderNotConfigured, ProviderTimeout, ProviderUnavailable, generate_answer
+from app.settings import load_ai_settings
+
 app = FastAPI(
     title="AI EduConnect Africa API",
     description=(
@@ -53,25 +56,42 @@ async def health_check() -> HealthResponse:
     tags=["Assistant"],
 )
 async def assistant_status() -> AssistantStatusResponse:
-    """Describe the current integration state without implying live AI exists."""
+    """Report configuration without making a provider network request."""
+    configured = load_ai_settings().openai_configured
     return AssistantStatusResponse(
-        available=False,
+        available=configured,
         live_ai_connected=False,
         message=(
-            "The backend foundation is running. Live AI integration has not "
-            "been configured; the existing website prototype remains separate."
+            "OpenAI settings are configured; provider connectivity is checked "
+            "only when a learner request is processed. This status check does "
+            "not make an AI request. The existing website prototype remains separate."
+            if configured
+            else "Live AI is not configured. No learner question is sent to an "
+            "AI provider until valid server-side settings are supplied."
         ),
     )
 
 
 @app.post("/api/v1/assistant/respond", tags=["Assistant"])
-async def assistant_respond(request: AssistantRequest) -> None:
-    """Validate a question; return unavailable until a safe AI provider exists."""
-    # Do not return fabricated answers or silently fall back to demo content.
-    raise HTTPException(
-        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-        detail=(
-            "The AI assistant is not configured yet. "
-            "No question has been sent to an AI provider."
-        ),
-    )
+async def assistant_respond(request: AssistantRequest) -> dict[str, str]:
+    """Generate a learner answer through the configured provider."""
+    settings = load_ai_settings()
+    try:
+        answer = await generate_answer(request.question, settings)
+    except ProviderNotConfigured:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="The AI assistant is not configured yet.",
+        ) from None
+    except ProviderTimeout:
+        raise HTTPException(
+            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+            detail="The AI service took too long to respond. Please try again.",
+        ) from None
+    except ProviderUnavailable:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="The AI service is temporarily unavailable. Please try again.",
+        ) from None
+
+    return {"answer": answer}
