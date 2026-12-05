@@ -4,14 +4,41 @@ The assistant request endpoint validates input but deliberately remains
 unavailable until a reviewed AI provider integration is configured.
 """
 
-from fastapi import FastAPI, HTTPException, status
+from contextlib import asynccontextmanager
+
+from fastapi import Depends, FastAPI, HTTPException, status
+from redis.asyncio import Redis
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.providers import ProviderNotConfigured, ProviderTimeout, ProviderUnavailable, generate_answer
+from app.rate_limit import enforce_assistant_rate_limit, load_rate_limit_settings
 from app.settings import load_ai_settings
 
+@asynccontextmanager
+async def lifespan(application: FastAPI):
+    """Connect to shared rate-limit storage only when protection is enabled."""
+    settings = load_rate_limit_settings()
+    application.state.rate_limit_redis = None
+    if settings.enabled:
+        if not settings.redis_url:
+            raise RuntimeError("RATE_LIMIT_ENABLED requires REDIS_URL.")
+        redis_client = Redis.from_url(settings.redis_url, decode_responses=True)
+        try:
+            await redis_client.ping()
+        except Exception:
+            await redis_client.aclose()
+            raise RuntimeError("Rate-limit storage is unavailable; refusing startup.") from None
+        application.state.rate_limit_redis = redis_client
+    try:
+        yield
+    finally:
+        if application.state.rate_limit_redis is not None:
+            await application.state.rate_limit_redis.aclose()
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="AI EduConnect Africa API",
     description=(
         "A separate backend foundation for AI EduConnect Africa. "
@@ -85,7 +112,10 @@ async def assistant_status() -> AssistantStatusResponse:
 
 
 @app.post("/api/v1/assistant/respond", tags=["Assistant"])
-async def assistant_respond(request: AssistantRequest) -> dict[str, str]:
+async def assistant_respond(
+    request: AssistantRequest,
+    _: None = Depends(enforce_assistant_rate_limit),
+) -> dict[str, str]:
     """Generate a learner answer through the configured provider."""
     settings = load_ai_settings()
     try:

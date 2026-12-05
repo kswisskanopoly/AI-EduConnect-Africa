@@ -103,3 +103,20 @@ python -m pytest -q
 - Configure any additional production website origin explicitly in the hosting environment; never use `*`.
 - Rate limiting, request-size limits, logging, privacy, hosting, and other production security controls still require review before connecting the public website.
 - The status endpoint intentionally reports that live AI is not connected.
+
+## Shared rate limiting and abuse protection
+
+The assistant response endpoint supports an optional Redis-backed fixed-window rate limit. It is disabled by default for local development. To enable it in a deployment, provision a private, shared Redis service and set:
+
+| Variable | Purpose |
+| --- | --- |
+| `RATE_LIMIT_ENABLED` | Set to `true` to enforce the shared limiter; defaults to `false` |
+| `RATE_LIMIT_REQUESTS` | Maximum assistant requests per client address per window; defaults to `20` |
+| `RATE_LIMIT_WINDOW_SECONDS` | Fixed-window duration; defaults to `60` seconds |
+| `REDIS_URL` | Private Redis connection URL; required when rate limiting is enabled |
+
+When enabled, the API checks Redis at startup and refuses to start if the shared store is unavailable. Requests above the configured limit receive HTTP 429 with a `Retry-After` header. If Redis becomes unavailable while serving requests, the endpoint fails closed with HTTP 503 rather than silently disabling protection. Redis increments are atomic and shared across application workers. Client addresses are hashed before being used in Redis keys.
+
+The limiter uses the direct network peer address and does not trust caller-supplied `X-Forwarded-For` headers. Behind a reverse proxy or Cloudflare, configure and validate trusted-proxy client-IP handling before production; otherwise requests may be grouped under the proxy address. Do not blindly trust forwarded headers from arbitrary clients.
+
+This is one layer of abuse protection, not user authentication, a guarantee against distributed abuse, or a substitute for platform-level firewall/WAF controls, request-size limits, monitoring, and cost controls. Keep rate limiting disabled until a shared Redis service and trusted deployment network are configured. The default local/test configuration makes no Redis connection.
