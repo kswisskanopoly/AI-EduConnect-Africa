@@ -8,6 +8,7 @@ This directory contains a separate Python API foundation for AI EduConnect Afric
 - Assistant capability-status endpoint (`GET /api/v1/assistant/status`).
 - Validated assistant request boundary (`POST /api/v1/assistant/respond`).
 - Environment-based configuration preparation for a future OpenAI integration.
+- Strict CORS allowlist for the published GitHub Pages origin; additional origins must be explicitly configured.
 - Automated tests for health, status, request validation, and AI configuration.
 - The OpenAI Responses API adapter is available when server-side configuration is complete; automated tests use mocked responses and do not make paid API calls.
 - No user accounts, database, or learner records are included.
@@ -35,6 +36,7 @@ The backend reads these environment variables through `app.settings.load_ai_sett
 | `AI_PROVIDER` | Defaults to `none`; use `openai` only after an integration is reviewed |
 | `OPENAI_API_KEY` | Private API credential; never commit or print it |
 | `OPENAI_MODEL` | Model identifier selected for the approved integration |
+| `CORS_ALLOWED_ORIGINS` | Comma-separated list of exact browser origins allowed to read API responses; defaults to the GitHub Pages site origin and rejects `*` |
 
 A safe template is provided in `.env.example`. For local development, copy it to `.env` and keep the real values only in that private local file. The existing `.gitignore` excludes `.env` files.
 
@@ -96,5 +98,8 @@ python -m pytest -q
 - Automated provider tests use fake clients; they do not contact OpenAI or require an API key.
 - Real requests can incur API charges when a valid key and model are configured.
 - This development server is not a production deployment.
-- Do not connect the public website to this API until CORS, authentication requirements (if any), rate limiting, input handling, logging, privacy, hosting, and security controls have been reviewed and tested.
+- CORS allows only the exact origin list in `CORS_ALLOWED_ORIGINS`; it is a browser policy, not authentication or protection against direct API clients.
+- Only `GET` and `POST` methods and the `Content-Type` request header are allowed by CORS.
+- Configure any additional production website origin explicitly in the hosting environment; never use `*`.
+- Rate limiting, request-size limits, logging, privacy, hosting, and other production security controls still require review before connecting the public website.
 - The status endpoint intentionally reports that live AI is not connected.
