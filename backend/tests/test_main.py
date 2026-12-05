@@ -134,7 +134,8 @@ def test_cors_allows_the_configured_github_pages_origin():
 
     assert response.status_code == 200
     assert response.headers["access-control-allow-origin"] == "https://kswisskanopoly.github.io"
-    assert response.headers["access-control-allow-credentials"] == "false"
+    # Starlette omits this header when credentials are disabled (the secure default).
+    assert "access-control-allow-credentials" not in response.headers
 
 
 def test_cors_does_not_allow_an_unlisted_origin():
