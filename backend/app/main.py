@@ -112,7 +112,10 @@ async def assistant_status() -> AssistantStatusResponse:
 
 
 @app.post("/api/v1/assistant/respond", tags=["Assistant"])
-async def assistant_respond(\n    request: AssistantRequest,\n    _: None = Depends(enforce_assistant_rate_limit),\n) -> dict[str, str]:
+async def assistant_respond(
+    request: AssistantRequest,
+    _: None = Depends(enforce_assistant_rate_limit),
+) -> dict[str, str]:
     """Generate a learner answer through the configured provider."""
     settings = load_ai_settings()
     try:
