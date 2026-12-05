@@ -50,7 +50,7 @@ def test_assistant_does_not_claim_to_answer_without_ai_provider():
 
     assert response.status_code == 503
     assert "not configured yet" in response.json()["detail"]
-    assert "No question has been sent" in response.json()["detail"]
+    assert response.json()["detail"] == "The AI assistant is not configured yet."
 
 
 def test_assistant_status_reports_configuration_without_claiming_connection(monkeypatch):
