@@ -226,3 +226,26 @@ def test_unexpected_assistant_error_returns_generic_response_without_sensitive_d
     assert secret_message not in caplog.text
     assert "Unhandled application error" in caplog.text
     assert "exception_type=RuntimeError" in caplog.text
+
+
+
+def test_security_response_headers_are_present_on_health_and_error_responses():
+    expected_headers = {
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(), microphone=(), geolocation=()",
+    }
+
+    health_response = client.get("/health")
+    assert health_response.status_code == 200
+    for header, value in expected_headers.items():
+        assert health_response.headers[header] == value
+
+    unavailable_response = client.post(
+        "/api/v1/assistant/respond",
+        json={"question": "Explain photosynthesis."},
+    )
+    assert unavailable_response.status_code == 503
+    for header, value in expected_headers.items():
+        assert unavailable_response.headers[header] == value
