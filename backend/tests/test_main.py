@@ -161,3 +161,33 @@ def test_cors_preflight_allows_only_configured_origin_and_supported_method():
     assert response.status_code == 200
     assert response.headers["access-control-allow-origin"] == "https://kswisskanopoly.github.io"
     assert "POST" in response.headers["access-control-allow-methods"]
+
+
+def test_access_log_excludes_learner_content_and_query_strings(monkeypatch, caplog):
+    import logging
+    from app import main
+    from app.settings import AISettings
+
+    async def fake_generate_answer(question, settings):
+        return "A safe test answer."
+
+    monkeypatch.setattr(
+        main,
+        "load_ai_settings",
+        lambda: AISettings(provider="openai", openai_api_key="test-key", openai_model="test-model"),
+    )
+    monkeypatch.setattr(main, "generate_answer", fake_generate_answer)
+
+    private_question = "PRIVATE_LEARNER_QUESTION_8472"
+    private_query_value = "PRIVATE_QUERY_TOKEN_9321"
+    with caplog.at_level(logging.INFO, logger="app.access"):
+        response = client.post(
+            f"/api/v1/assistant/respond?token={private_query_value}",
+            json={"question": private_question},
+        )
+
+    assert response.status_code == 200
+    assert "request method=POST path=/api/v1/assistant/respond status_code=200" in caplog.text
+    assert private_question not in caplog.text
+    assert private_query_value not in caplog.text
+    assert "test-key" not in caplog.text
