@@ -191,3 +191,38 @@ def test_access_log_excludes_learner_content_and_query_strings(monkeypatch, capl
     assert private_question not in caplog.text
     assert private_query_value not in caplog.text
     assert "test-key" not in caplog.text
+
+
+def test_unexpected_assistant_error_returns_generic_response_without_sensitive_details(monkeypatch, caplog):
+    import logging
+    from fastapi.testclient import TestClient
+    from app import main
+    from app.settings import AISettings
+
+    secret_message = "PRIVATE_INTERNAL_ERROR_SECRET_7319"
+
+    async def failing_answer(question, settings):
+        raise RuntimeError(secret_message)
+
+    monkeypatch.setattr(
+        main,
+        "load_ai_settings",
+        lambda: AISettings(provider="openai", openai_api_key="test-key", openai_model="test-model"),
+    )
+    monkeypatch.setattr(main, "generate_answer", failing_answer)
+
+    isolated_client = TestClient(main.app, raise_server_exceptions=False)
+    with caplog.at_level(logging.ERROR, logger="app.errors"):
+        response = isolated_client.post(
+            "/api/v1/assistant/respond",
+            json={"question": "Explain photosynthesis."},
+        )
+
+    assert response.status_code == 500
+    assert response.json() == {
+        "detail": "An unexpected server error occurred. Please try again."
+    }
+    assert secret_message not in response.text
+    assert secret_message not in caplog.text
+    assert "Unhandled application error" in caplog.text
+    assert "exception_type=RuntimeError" in caplog.text
