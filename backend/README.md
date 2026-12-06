@@ -29,7 +29,11 @@ Send a JSON request to `POST /api/v1/assistant/respond`:
 
 The question must contain 1–1,000 characters after surrounding whitespace is removed. Invalid requests receive HTTP 422. A valid request receives HTTP 503 while the provider is not configured. When valid OpenAI settings are supplied on the server, the backend sends the question to the OpenAI Responses API and returns an answer. Provider timeouts return HTTP 504; provider/network failures return HTTP 502. Provider error details and credentials are not returned to learners. Unexpected application errors return a generic HTTP 500 response without internal exception messages or file paths.
 
-## API documentation exposure\n\nFastAPI interactive documentation (`/docs`), ReDoc (`/redoc`), and the OpenAPI schema (`/openapi.json`) are enabled by default for local development. Set `API_DOCS_ENABLED=false` in the production hosting environment to disable all three routes. The setting accepts explicit true/false values (also `1`/`0`, `yes`/`no`, and `on`/`off`); invalid values stop configuration loading rather than being silently interpreted. Disabling documentation does not change the health or assistant API routes.\n\n## AI provider configuration preparation
+## API documentation exposure
+
+FastAPI interactive documentation (`/docs`), ReDoc (`/redoc`), and the OpenAPI schema (`/openapi.json`) are enabled by default for local development. Set `API_DOCS_ENABLED=false` in the production hosting environment to disable all three routes. The setting accepts explicit true/false values (also `1`/`0`, `yes`/`no`, and `on`/`off`); invalid values stop configuration loading rather than being silently interpreted. Disabling documentation does not change the health or assistant API routes.
+
+## AI provider configuration preparation
 
 The backend reads these environment variables through `app.settings.load_ai_settings()`:
 
