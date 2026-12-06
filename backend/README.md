@@ -129,6 +129,17 @@ This is one layer of abuse protection, not user authentication, a guarantee agai
 The API rejects HTTP request bodies larger than **16 KiB (16,384 bytes)** with HTTP 413 before passing the body to route handlers. The limit is checked against the declared Content-Length when present and against the actual streamed body, so clients cannot bypass it by omitting or understating that header. Request bodies are buffered only up to the configured limit. This protects the backend from unexpectedly large payloads; it does not replace edge-level limits at the hosting provider or a WAF.
 
 
+## Backend security response headers
+
+The API adds these defensive headers to successful and error responses:
+
+- `X-Content-Type-Options: nosniff` prevents browsers from guessing a different content type.
+- `X-Frame-Options: DENY` prevents the API responses from being framed by browsers.
+- `Referrer-Policy: strict-origin-when-cross-origin` limits referrer details sent to other origins.
+- `Permissions-Policy: camera=(), microphone=(), geolocation=()` disables access to these browser capabilities for API responses.
+
+These headers apply to the Python backend only. They do not configure headers for the separate GitHub Pages website or its hosting/CDN. The API does not set HSTS because HTTPS termination and transport-security policy must be configured and verified at the deployment edge. A Content Security Policy for HTML documents should be configured on the website host rather than applied indiscriminately to JSON API responses.
+
 ## Safe error responses
 
 Unexpected application errors return HTTP 500 with the generic message `An unexpected server error occurred. Please try again.` Internal exception messages, stack traces, file paths, and credentials are not included in the learner-facing response. The application error logger records a static event message and exception class name only; it does not log the exception message or traceback. Expected provider errors retain their specific safe HTTP 502, 503, and 504 responses.
