@@ -9,6 +9,26 @@ def test_ai_settings_default_to_disabled():
     assert settings.openai_model is None
     assert settings.openai_configured is False
     assert settings.cors_allowed_origins == ("https://kswisskanopoly.github.io",)
+    assert settings.api_docs_enabled is True
+
+
+def test_api_docs_can_be_disabled_explicitly():
+    settings = load_ai_settings({"API_DOCS_ENABLED": "false"})
+    assert settings.api_docs_enabled is False
+
+
+def test_api_docs_boolean_accepts_common_true_and_false_values():
+    for value in ("true", "1", "yes", "on"):
+        assert load_ai_settings({"API_DOCS_ENABLED": value}).api_docs_enabled is True
+    for value in ("false", "0", "no", "off"):
+        assert load_ai_settings({"API_DOCS_ENABLED": value}).api_docs_enabled is False
+
+
+def test_invalid_api_docs_boolean_is_rejected():
+    import pytest
+
+    with pytest.raises(ValueError, match="API_DOCS_ENABLED"):
+        load_ai_settings({"API_DOCS_ENABLED": "sometimes"})
 
 
 def test_openai_configuration_requires_provider_key_and_model():
@@ -47,7 +67,6 @@ def test_openai_secret_is_not_shown_in_settings_repr():
     )
 
     assert "do-not-display-this" not in repr(settings)
-
 
 
 def test_cors_origins_are_parsed_and_deduplicated():
