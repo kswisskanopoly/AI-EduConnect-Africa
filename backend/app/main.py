@@ -83,6 +83,17 @@ async def privacy_safe_access_log(request, call_next):
     return response
 
 
+@app.middleware("http")
+async def security_response_headers(request, call_next):
+    """Add defensive browser security headers to every API response."""
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    return response
+
+
 @app.exception_handler(Exception)
 async def unexpected_exception_handler(request: Request, exc: Exception) -> JSONResponse:
     """Return a safe generic response without logging exception details."""
