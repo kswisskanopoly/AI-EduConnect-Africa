@@ -21,6 +21,10 @@ from app.settings import load_ai_settings
 logger = logging.getLogger("app.access")
 error_logger = logging.getLogger("app.errors")
 
+# Read immutable browser/API documentation settings once at application startup.
+app_settings = load_ai_settings()
+
+
 @asynccontextmanager
 async def lifespan(application: FastAPI):
     """Connect to shared rate-limit storage only when protection is enabled."""
@@ -52,6 +56,9 @@ app = FastAPI(
         "boundary; live AI is not yet configured."
     ),
     version="0.2.0",
+    docs_url="/docs" if app_settings.api_docs_enabled else None,
+    redoc_url="/redoc" if app_settings.api_docs_enabled else None,
+    openapi_url="/openapi.json" if app_settings.api_docs_enabled else None,
 )
 
 # Bound request bodies before parsing; CORS remains the outer middleware so
@@ -62,7 +69,7 @@ app.add_middleware(RequestSizeLimitMiddleware)
 # authentication; deployment-level abuse controls are still required.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=list(load_ai_settings().cors_allowed_origins),
+    allow_origins=list(app_settings.cors_allowed_origins),
     allow_credentials=False,
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],

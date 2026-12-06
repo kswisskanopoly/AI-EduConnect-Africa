@@ -44,6 +44,16 @@ def parse_allowed_origins(value: str) -> tuple[str, ...]:
     return tuple(origins)
 
 
+def parse_bool(value: str, *, setting_name: str) -> bool:
+    """Parse an explicit environment boolean without silently guessing."""
+    normalized = value.strip().lower()
+    if normalized in {"1", "true", "yes", "on"}:
+        return True
+    if normalized in {"0", "false", "no", "off"}:
+        return False
+    raise ValueError(f"{setting_name} must be set to true or false.")
+
+
 @dataclass(frozen=True)
 class AISettings:
     """Non-network configuration for a future AI provider integration."""
@@ -52,6 +62,7 @@ class AISettings:
     openai_api_key: str | None = field(default=None, repr=False)
     openai_model: str | None = None
     cors_allowed_origins: tuple[str, ...] = DEFAULT_CORS_ALLOWED_ORIGINS
+    api_docs_enabled: bool = True
 
     @property
     def openai_configured(self) -> bool:
@@ -77,10 +88,15 @@ def load_ai_settings(
             ",".join(DEFAULT_CORS_ALLOWED_ORIGINS),
         )
     )
+    docs_enabled = parse_bool(
+        values.get("API_DOCS_ENABLED", "true"),
+        setting_name="API_DOCS_ENABLED",
+    )
 
     return AISettings(
         provider=provider,
         openai_api_key=api_key,
         openai_model=model,
         cors_allowed_origins=origins,
+        api_docs_enabled=docs_enabled,
     )

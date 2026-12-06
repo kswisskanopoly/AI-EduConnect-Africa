@@ -249,3 +249,18 @@ def test_security_response_headers_are_present_on_health_and_error_responses():
     assert unavailable_response.status_code == 503
     for header, value in expected_headers.items():
         assert unavailable_response.headers[header] == value
+
+
+def test_api_documentation_routes_can_be_disabled(monkeypatch):
+    import importlib
+    from app import main
+
+    monkeypatch.setenv("API_DOCS_ENABLED", "false")
+    reloaded = importlib.reload(main)
+    assert reloaded.app.docs_url is None
+    assert reloaded.app.redoc_url is None
+    assert reloaded.app.openapi_url is None
+
+    # Restore the module-level app using the normal test environment.
+    monkeypatch.delenv("API_DOCS_ENABLED", raising=False)
+    importlib.reload(main)
