@@ -7,7 +7,8 @@ unavailable until a reviewed AI provider integration is configured.
 from contextlib import asynccontextmanager
 import logging
 
-from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi import Depends, FastAPI, HTTPException, Request, status
+from fastapi.responses import JSONResponse
 from redis.asyncio import Redis
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
@@ -18,6 +19,7 @@ from app.request_size import RequestSizeLimitMiddleware
 from app.settings import load_ai_settings
 
 logger = logging.getLogger("app.access")
+error_logger = logging.getLogger("app.errors")
 
 @asynccontextmanager
 async def lifespan(application: FastAPI):
@@ -79,6 +81,19 @@ async def privacy_safe_access_log(request, call_next):
         response.status_code,
     )
     return response
+
+
+@app.exception_handler(Exception)
+async def unexpected_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Return a safe generic response without logging exception details."""
+    error_logger.error(
+        "Unhandled application error; exception_type=%s",
+        type(exc).__name__,
+    )
+    return JSONResponse(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        content={"detail": "An unexpected server error occurred. Please try again."},
+    )
 
 
 class HealthResponse(BaseModel):
