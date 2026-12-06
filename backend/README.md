@@ -10,7 +10,7 @@ This directory contains a separate Python API foundation for AI EduConnect Afric
 - Environment-based configuration preparation for a future OpenAI integration.
 - Strict CORS allowlist for the published GitHub Pages origin; additional origins must be explicitly configured.
 - HTTP request-body limit of 16 KiB, enforced before application parsing.
-- Automated tests for health, status, request validation, and AI configuration.
+- Privacy-safe access logging that records method, path, and status only; learner content, query strings, headers, and credentials are excluded.\n- Automated tests for health, status, request validation, and AI configuration.
 - The OpenAI Responses API adapter is available when server-side configuration is complete; automated tests use mocked responses and do not make paid API calls.
 - No user accounts, database, or learner records are included.
 
@@ -126,3 +126,8 @@ This is one layer of abuse protection, not user authentication, a guarantee agai
 ## HTTP request-size protection
 
 The API rejects HTTP request bodies larger than **16 KiB (16,384 bytes)** with HTTP 413 before passing the body to route handlers. The limit is checked against the declared Content-Length when present and against the actual streamed body, so clients cannot bypass it by omitting or understating that header. Request bodies are buffered only up to the configured limit. This protects the backend from unexpectedly large payloads; it does not replace edge-level limits at the hosting provider or a WAF.
+
+
+## Privacy-safe request logging
+
+The application access logger records only the HTTP method, URL path, and response status code. It deliberately excludes query strings, request and response bodies, authorization headers, cookies, client IP addresses, learner questions, and provider credentials. Do not add request-body or full-header logging to this service. Hosting platforms and reverse proxies may maintain separate access logs, so review their retention and redaction settings before production.

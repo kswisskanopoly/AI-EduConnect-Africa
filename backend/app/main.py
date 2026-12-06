@@ -5,6 +5,7 @@ unavailable until a reviewed AI provider integration is configured.
 """
 
 from contextlib import asynccontextmanager
+import logging
 
 from fastapi import Depends, FastAPI, HTTPException, status
 from redis.asyncio import Redis
@@ -15,6 +16,8 @@ from app.providers import ProviderNotConfigured, ProviderTimeout, ProviderUnavai
 from app.rate_limit import enforce_assistant_rate_limit, load_rate_limit_settings
 from app.request_size import RequestSizeLimitMiddleware
 from app.settings import load_ai_settings
+
+logger = logging.getLogger("app.access")
 
 @asynccontextmanager
 async def lifespan(application: FastAPI):
@@ -63,6 +66,19 @@ app.add_middleware(
     allow_headers=["Content-Type"],
     max_age=600,
 )
+
+
+@app.middleware("http")
+async def privacy_safe_access_log(request, call_next):
+    """Log request metadata only; never log query strings, headers, or bodies."""
+    response = await call_next(request)
+    logger.info(
+        "request method=%s path=%s status_code=%d",
+        request.method,
+        request.url.path,
+        response.status_code,
+    )
+    return response
 
 
 class HealthResponse(BaseModel):
