@@ -26,7 +26,7 @@ Send a JSON request to `POST /api/v1/assistant/respond`:
 }
 ```
 
-The question must contain 1–1,000 characters after surrounding whitespace is removed. Invalid requests receive HTTP 422. A valid request receives HTTP 503 while the provider is not configured. When valid OpenAI settings are supplied on the server, the backend sends the question to the OpenAI Responses API and returns an answer. Provider timeouts return HTTP 504; provider/network failures return HTTP 502. Provider error details and credentials are not returned to learners.
+The question must contain 1–1,000 characters after surrounding whitespace is removed. Invalid requests receive HTTP 422. A valid request receives HTTP 503 while the provider is not configured. When valid OpenAI settings are supplied on the server, the backend sends the question to the OpenAI Responses API and returns an answer. Provider timeouts return HTTP 504; provider/network failures return HTTP 502. Provider error details and credentials are not returned to learners. Unexpected application errors return a generic HTTP 500 response without internal exception messages or file paths.
 
 ## AI provider configuration preparation
 
@@ -128,6 +128,5 @@ This is one layer of abuse protection, not user authentication, a guarantee agai
 The API rejects HTTP request bodies larger than **16 KiB (16,384 bytes)** with HTTP 413 before passing the body to route handlers. The limit is checked against the declared Content-Length when present and against the actual streamed body, so clients cannot bypass it by omitting or understating that header. Request bodies are buffered only up to the configured limit. This protects the backend from unexpectedly large payloads; it does not replace edge-level limits at the hosting provider or a WAF.
 
 
-## Privacy-safe request logging
-
+## Safe error responses\n\nUnexpected application errors return HTTP 500 with the generic message `An unexpected server error occurred. Please try again.` Internal exception messages, stack traces, file paths, and credentials are not included in the learner-facing response. The application error logger records a static event message and exception class name only; it does not log the exception message or traceback. Expected provider errors retain their specific safe HTTP 502, 503, and 504 responses.\n\n## Privacy-safe request logging\n
 The application access logger records only the HTTP method, URL path, and response status code. It deliberately excludes query strings, request and response bodies, authorization headers, cookies, client IP addresses, learner questions, and provider credentials. Do not add request-body or full-header logging to this service. Hosting platforms and reverse proxies may maintain separate access logs, so review their retention and redaction settings before production.
