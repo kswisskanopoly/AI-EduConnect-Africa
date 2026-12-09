@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; img-src 'self' data:; font-src 'self'; connect-src 'self'; style-src 'sha256-PkeuJnjd5zx9tGZiB40ZtmfM51H+NxsDHwjZptAo2nE='; script-src 'sha256-KMM8Tn39DpLm9PBm8Ydf1sDKVifu+6NqK3tMWWmOCL0='">
   <meta name="description" content="AI EduConnect Africa helps learners explore study support, digital skills and career readiness.">
   <title>AI EduConnect Africa | Learn, Grow, Connect</title>
   <style>
