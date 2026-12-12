@@ -56,6 +56,23 @@ def test_generate_answer_uses_responses_api_and_closes_client(monkeypatch):
     assert fake.closed is True
 
 
+def test_generate_answer_includes_learner_safety_and_accuracy_instructions(monkeypatch):
+    import app.providers as providers
+
+    fake = FakeClient(response=SimpleNamespace(output_text="A clear explanation."))
+    monkeypatch.setattr(providers, "AsyncOpenAI", lambda **kwargs: fake)
+
+    asyncio.run(generate_answer("Explain fractions.", configured_settings()))
+
+    instructions = fake.responses.kwargs["instructions"]
+    assert "age-appropriate language" in instructions
+    assert "invent sources or citations" in instructions
+    assert "verified against a particular national curriculum" in instructions
+    assert "Do not request, retain, or repeat passwords" in instructions
+    assert "qualified professional" in instructions
+    assert "trusted adult" in instructions
+
+
 def test_generate_answer_rejects_missing_configuration():
     with pytest.raises(ProviderNotConfigured):
         asyncio.run(generate_answer("Explain fractions.", AISettings()))
