@@ -93,4 +93,4 @@ def test_gemini_adapter_maps_timeouts(monkeypatch):
     settings = AISettings(provider="gemini", gemini_api_key="server-side-test-key")
 
     with pytest.raises(ProviderTimeout):
-        await _generate_gemini_answer("Explain photosynthesis.", settings)
+        asyncio.run(_generate_gemini_answer("Explain photosynthesis.", settings))
