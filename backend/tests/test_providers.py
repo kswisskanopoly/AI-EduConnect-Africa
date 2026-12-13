@@ -84,7 +84,7 @@ def test_gemini_adapter_maps_provider_http_errors_safely(monkeypatch):
 
 
 class TimeoutAsyncClient(FakeAsyncClient):
-    async def post(self, url, *, params, json):
+    async def post(self, url, *, headers, json):
         raise httpx.ReadTimeout("private transport details")
 
 
