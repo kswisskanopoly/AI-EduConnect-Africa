@@ -264,3 +264,41 @@ def test_api_documentation_routes_can_be_disabled(monkeypatch):
     # Restore the module-level app using the normal test environment.
     monkeypatch.delenv("API_DOCS_ENABLED", raising=False)
     importlib.reload(main)
+
+
+def test_assistant_status_reports_gemini_configuration_without_claiming_connection(monkeypatch):
+    from app import main
+    from app.settings import AISettings
+
+    monkeypatch.setattr(
+        main,
+        "load_ai_settings",
+        lambda: AISettings(provider="gemini", gemini_api_key="test-key"),
+    )
+    response = client.get("/api/v1/assistant/status")
+    assert response.status_code == 200
+    assert response.json()["available"] is True
+    assert response.json()["live_ai_connected"] is False
+
+
+def test_assistant_returns_mocked_gemini_answer(monkeypatch):
+    from app import main
+    from app.settings import AISettings
+
+    async def fake_generate_answer(question, settings):
+        assert question == "Explain photosynthesis."
+        assert settings.gemini_configured
+        return "Plants use sunlight to make food."
+
+    monkeypatch.setattr(
+        main,
+        "load_ai_settings",
+        lambda: AISettings(provider="gemini", gemini_api_key="test-key"),
+    )
+    monkeypatch.setattr(main, "generate_answer", fake_generate_answer)
+    response = client.post(
+        "/api/v1/assistant/respond",
+        json={"question": "Explain photosynthesis."},
+    )
+    assert response.status_code == 200
+    assert response.json() == {"answer": "Plants use sunlight to make food."}
