@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 
 
 DEFAULT_CORS_ALLOWED_ORIGINS = ("https://kswisskanopoly.github.io",)
+DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
 
 
 def parse_allowed_origins(value: str) -> tuple[str, ...]:
@@ -56,11 +57,13 @@ def parse_bool(value: str, *, setting_name: str) -> bool:
 
 @dataclass(frozen=True)
 class AISettings:
-    """Non-network configuration for a future AI provider integration."""
+    """Server-side configuration for the selected AI provider."""
 
     provider: str = "none"
     openai_api_key: str | None = field(default=None, repr=False)
     openai_model: str | None = None
+    gemini_api_key: str | None = field(default=None, repr=False)
+    gemini_model: str = DEFAULT_GEMINI_MODEL
     cors_allowed_origins: tuple[str, ...] = DEFAULT_CORS_ALLOWED_ORIGINS
     api_docs_enabled: bool = True
 
@@ -73,6 +76,16 @@ class AISettings:
             and bool(self.openai_model)
         )
 
+    @property
+    def gemini_configured(self) -> bool:
+        """Return true only when Gemini is selected and its key is present."""
+        return self.provider == "gemini" and bool(self.gemini_api_key)
+
+    @property
+    def ai_configured(self) -> bool:
+        """Return whether the selected provider has its required settings."""
+        return self.openai_configured or self.gemini_configured
+
 
 def load_ai_settings(
     environ: Mapping[str, str] | None = None,
@@ -80,8 +93,13 @@ def load_ai_settings(
     """Load AI and CORS settings without exposing secrets."""
     values = os.environ if environ is None else environ
     provider = values.get("AI_PROVIDER", "none").strip().lower() or "none"
-    api_key = values.get("OPENAI_API_KEY", "").strip() or None
-    model = values.get("OPENAI_MODEL", "").strip() or None
+    openai_api_key = values.get("OPENAI_API_KEY", "").strip() or None
+    openai_model = values.get("OPENAI_MODEL", "").strip() or None
+    gemini_api_key = values.get("GEMINI_API_KEY", "").strip() or None
+    gemini_model = (
+        values.get("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip()
+        or DEFAULT_GEMINI_MODEL
+    )
     origins = parse_allowed_origins(
         values.get(
             "CORS_ALLOWED_ORIGINS",
@@ -95,8 +113,10 @@ def load_ai_settings(
 
     return AISettings(
         provider=provider,
-        openai_api_key=api_key,
-        openai_model=model,
+        openai_api_key=openai_api_key,
+        openai_model=openai_model,
+        gemini_api_key=gemini_api_key,
+        gemini_model=gemini_model,
         cors_allowed_origins=origins,
         api_docs_enabled=docs_enabled,
     )
