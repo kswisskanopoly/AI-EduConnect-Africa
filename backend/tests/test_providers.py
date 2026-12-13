@@ -1,3 +1,5 @@
+import asyncio
+
 import httpx
 import pytest
 
@@ -47,23 +49,21 @@ class FakeAsyncClient:
         return FakeResponse()
 
 
-@pytest.mark.asyncio
-async def test_gemini_adapter_sends_prompt_and_returns_text(monkeypatch):
+def test_gemini_adapter_sends_prompt_and_returns_text(monkeypatch):
     monkeypatch.setattr("app.providers.httpx.AsyncClient", FakeAsyncClient)
     settings = AISettings(provider="gemini", gemini_api_key="server-side-test-key")
 
-    answer = await _generate_gemini_answer("Explain photosynthesis.", settings)
+    answer = asyncio.run(_generate_gemini_answer("Explain photosynthesis.", settings))
 
     assert answer == "Photosynthesis uses sunlight. Plants make sugars."
 
 
-@pytest.mark.asyncio
-async def test_gemini_adapter_rejects_missing_configuration():
+def test_gemini_adapter_rejects_missing_configuration():
     with pytest.raises(ProviderNotConfigured):
-        await _generate_gemini_answer(
+        asyncio.run(_generate_gemini_answer(
             "Explain photosynthesis.",
             AISettings(provider="gemini"),
-        )
+        ))
 
 
 class ErrorResponse:
@@ -75,13 +75,12 @@ class ErrorAsyncClient(FakeAsyncClient):
         return ErrorResponse()
 
 
-@pytest.mark.asyncio
-async def test_gemini_adapter_maps_provider_http_errors_safely(monkeypatch):
+def test_gemini_adapter_maps_provider_http_errors_safely(monkeypatch):
     monkeypatch.setattr("app.providers.httpx.AsyncClient", ErrorAsyncClient)
     settings = AISettings(provider="gemini", gemini_api_key="server-side-test-key")
 
     with pytest.raises(ProviderUnavailable):
-        await _generate_gemini_answer("Explain photosynthesis.", settings)
+        asyncio.run(_generate_gemini_answer("Explain photosynthesis.", settings))
 
 
 class TimeoutAsyncClient(FakeAsyncClient):
@@ -89,8 +88,7 @@ class TimeoutAsyncClient(FakeAsyncClient):
         raise httpx.ReadTimeout("private transport details")
 
 
-@pytest.mark.asyncio
-async def test_gemini_adapter_maps_timeouts(monkeypatch):
+def test_gemini_adapter_maps_timeouts(monkeypatch):
     monkeypatch.setattr("app.providers.httpx.AsyncClient", TimeoutAsyncClient)
     settings = AISettings(provider="gemini", gemini_api_key="server-side-test-key")
 
