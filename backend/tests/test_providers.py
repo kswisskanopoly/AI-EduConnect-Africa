@@ -41,9 +41,9 @@ class FakeAsyncClient:
     async def __aexit__(self, exc_type, exc, traceback):
         return False
 
-    async def post(self, url, *, params, json):
-        self.request = {"url": url, "params": params, "json": json}
-        assert params == {"key": "server-side-test-key"}
+    async def post(self, url, *, headers, json):
+        self.request = {"url": url, "headers": headers, "json": json}
+        assert headers == {"x-goog-api-key": "server-side-test-key"}
         assert json["contents"][0]["parts"][0]["text"] == "Explain photosynthesis."
         assert "learner" in json["systemInstruction"]["parts"][0]["text"]
         return FakeResponse()
@@ -71,7 +71,7 @@ class ErrorResponse:
 
 
 class ErrorAsyncClient(FakeAsyncClient):
-    async def post(self, url, *, params, json):
+    async def post(self, url, *, headers, json):
         return ErrorResponse()
 
 
