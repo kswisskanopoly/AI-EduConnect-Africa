@@ -1,12 +1,13 @@
-"""OpenAI Responses API adapter with bounded requests and safe errors."""
+"""AI provider adapters with bounded requests and safe errors."""
 
+import httpx
 from openai import APIConnectionError, APIStatusError, APITimeoutError, AsyncOpenAI
 
 from app.settings import AISettings
 
 
 class ProviderNotConfigured(Exception):
-    """Raised when the OpenAI provider is not fully configured."""
+    """Raised when the selected AI provider is not fully configured."""
 
 
 class ProviderTimeout(Exception):
@@ -46,12 +47,8 @@ EDUCATION_INSTRUCTIONS = (
 )
 
 
-async def generate_answer(question: str, settings: AISettings) -> str:
-    """Send one validated learner question to OpenAI and return plain text.
-
-    The API key is supplied directly from server-side settings. It is never
-    included in logs, response bodies, or exception messages.
-    """
+async def _generate_openai_answer(question: str, settings: AISettings) -> str:
+    """Send one validated learner question to OpenAI and return plain text."""
     if not settings.openai_configured:
         raise ProviderNotConfigured
 
@@ -77,3 +74,57 @@ async def generate_answer(question: str, settings: AISettings) -> str:
         raise ProviderUnavailable from exc
     finally:
         await client.close()
+
+
+async def _generate_gemini_answer(question: str, settings: AISettings) -> str:
+    """Call Gemini generateContent using a server-side API key."""
+    if not settings.gemini_configured:
+        raise ProviderNotConfigured
+
+    url = (
+        "https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{settings.gemini_model}:generateContent"
+    )
+    payload = {
+        "systemInstruction": {"parts": [{"text": EDUCATION_INSTRUCTIONS}]},
+        "contents": [{"role": "user", "parts": [{"text": question}]}],
+        "generationConfig": {"maxOutputTokens": 500, "temperature": 0.3},
+    }
+
+    try:
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            response = await client.post(
+                url,
+                params={"key": settings.gemini_api_key},
+                json=payload,
+            )
+            if response.status_code >= 400:
+                raise ProviderUnavailable
+            data = response.json()
+    except httpx.TimeoutException as exc:
+        raise ProviderTimeout from exc
+    except (httpx.HTTPError, ValueError) as exc:
+        raise ProviderUnavailable from exc
+
+    try:
+        parts = data["candidates"][0]["content"]["parts"]
+        answer = " ".join(
+            part["text"].strip()
+            for part in parts
+            if isinstance(part.get("text"), str) and part["text"].strip()
+        ).strip()
+    except (KeyError, IndexError, TypeError, AttributeError):
+        raise ProviderUnavailable from None
+
+    if not answer:
+        raise ProviderUnavailable
+    return answer[:4000]
+
+
+async def generate_answer(question: str, settings: AISettings) -> str:
+    """Dispatch a learner question only to the explicitly selected provider."""
+    if settings.provider == "openai":
+        return await _generate_openai_answer(question, settings)
+    if settings.provider == "gemini":
+        return await _generate_gemini_answer(question, settings)
+    raise ProviderNotConfigured
