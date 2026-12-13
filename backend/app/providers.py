@@ -95,7 +95,7 @@ async def _generate_gemini_answer(question: str, settings: AISettings) -> str:
         async with httpx.AsyncClient(timeout=20.0) as client:
             response = await client.post(
                 url,
-                params={"key": settings.gemini_api_key},
+                headers={"x-goog-api-key": settings.gemini_api_key},
                 json=payload,
             )
             if response.status_code >= 400:
