@@ -1,7 +1,7 @@
 """Backend foundation for AI EduConnect Africa.
 
-The assistant request endpoint validates input but deliberately remains
-unavailable until a reviewed AI provider integration is configured.
+The assistant request endpoint validates learner input and calls only the
+explicitly selected, server-configured AI provider.
 """
 
 from contextlib import asynccontextmanager
@@ -51,11 +51,11 @@ app = FastAPI(
     lifespan=lifespan,
     title="AI EduConnect Africa API",
     description=(
-        "A separate backend foundation for AI EduConnect Africa. "
-        "It provides operational status and a validated assistant request "
-        "boundary; live AI is not yet configured."
+        "A separate backend for AI EduConnect Africa. It provides operational "
+        "status and a validated assistant endpoint backed by an explicitly "
+        "configured AI provider."
     ),
-    version="0.2.0",
+    version="0.3.0",
     docs_url="/docs" if app_settings.api_docs_enabled else None,
     redoc_url="/redoc" if app_settings.api_docs_enabled else None,
     openapi_url="/openapi.json" if app_settings.api_docs_enabled else None,
@@ -126,7 +126,7 @@ class AssistantStatusResponse(BaseModel):
 
 
 class AssistantRequest(BaseModel):
-    """A learner question accepted by the future assistant service."""
+    """A learner question accepted by the assistant service."""
 
     model_config = ConfigDict(str_strip_whitespace=True)
 
@@ -149,15 +149,15 @@ async def health_check() -> HealthResponse:
     tags=["Assistant"],
 )
 async def assistant_status() -> AssistantStatusResponse:
-    """Report configuration without making a provider network request."""
-    configured = load_ai_settings().openai_configured
+    """Report provider configuration without making a network request."""
+    configured = load_ai_settings().ai_configured
     return AssistantStatusResponse(
         available=configured,
         live_ai_connected=False,
         message=(
-            "OpenAI settings are configured; provider connectivity is checked "
-            "only when a learner request is processed. This status check does "
-            "not make an AI request. The existing website prototype remains separate."
+            "The selected AI provider is configured. Provider connectivity is "
+            "checked only when a learner request is processed. This status check "
+            "does not make an AI request. The existing website prototype remains separate."
             if configured
             else "Live AI is not configured. No learner question is sent to an "
             "AI provider until valid server-side settings are supplied."
@@ -170,7 +170,7 @@ async def assistant_respond(
     request: AssistantRequest,
     _: None = Depends(enforce_assistant_rate_limit),
 ) -> dict[str, str]:
-    """Generate a learner answer through the configured provider."""
+    """Generate a learner answer through the explicitly selected provider."""
     settings = load_ai_settings()
     try:
         answer = await generate_answer(request.question, settings)
