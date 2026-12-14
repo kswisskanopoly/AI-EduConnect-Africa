@@ -122,6 +122,8 @@ class HealthResponse(BaseModel):
 class AssistantStatusResponse(BaseModel):
     available: bool
     live_ai_connected: bool
+    provider_detected: str
+    gemini_key_present: bool
     message: str
 
 
@@ -150,10 +152,13 @@ async def health_check() -> HealthResponse:
 )
 async def assistant_status() -> AssistantStatusResponse:
     """Report provider configuration without making a network request."""
-    configured = load_ai_settings().ai_configured
+    settings = load_ai_settings()
+    configured = settings.ai_configured
     return AssistantStatusResponse(
         available=configured,
         live_ai_connected=False,
+        provider_detected=settings.provider,
+        gemini_key_present=bool(settings.gemini_api_key),
         message=(
             "The selected AI provider is configured. Provider connectivity is "
             "checked only when a learner request is processed. This status check "
