@@ -279,6 +279,25 @@ def test_assistant_status_reports_gemini_configuration_without_claiming_connecti
     assert response.status_code == 200
     assert response.json()["available"] is True
     assert response.json()["live_ai_connected"] is False
+    assert response.json()["provider_detected"] == "gemini"
+    assert response.json()["gemini_key_present"] is True
+
+
+def test_assistant_status_diagnostics_do_not_expose_api_key(monkeypatch):
+    from app import main
+    from app.settings import AISettings
+
+    monkeypatch.setattr(
+        main,
+        "load_ai_settings",
+        lambda: AISettings(provider="none"),
+    )
+    response = client.get("/api/v1/assistant/status")
+    assert response.status_code == 200
+    assert response.json()["provider_detected"] == "none"
+    assert response.json()["gemini_key_present"] is False
+    assert "api_key" not in response.text
+    assert "test-key" not in response.text
 
 
 def test_assistant_returns_mocked_gemini_answer(monkeypatch):
