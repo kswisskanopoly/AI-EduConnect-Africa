@@ -1,9 +1,16 @@
 """AI provider adapters with bounded requests and safe errors."""
 
+import logging
+import re
+
 import httpx
 from openai import APIConnectionError, APIStatusError, APITimeoutError, AsyncOpenAI
 
 from app.settings import AISettings
+
+
+logger = logging.getLogger("app.providers")
+_SAFE_PROVIDER_STATUS = re.compile(r"^[A-Z][A-Z0-9_]{0,39}$")
 
 
 class ProviderNotConfigured(Exception):
@@ -45,6 +52,36 @@ EDUCATION_INSTRUCTIONS = (
     "If you are unsure, say so clearly and encourage verification with a "
     "teacher or trusted educational source."
 )
+
+
+def _log_gemini_http_error(response: httpx.Response) -> None:
+    """Log only allowlisted provider metadata, never raw response content."""
+    provider_status = "unknown"
+    provider_code = "unknown"
+    try:
+        payload = response.json()
+        error = payload.get("error", {}) if isinstance(payload, dict) else {}
+        if isinstance(error, dict):
+            candidate_status = error.get("status")
+            if (
+                isinstance(candidate_status, str)
+                and _SAFE_PROVIDER_STATUS.fullmatch(candidate_status)
+            ):
+                provider_status = candidate_status
+            candidate_code = error.get("code")
+            if isinstance(candidate_code, int) and not isinstance(candidate_code, bool):
+                provider_code = str(candidate_code)
+    except (ValueError, TypeError):
+        # Provider response bodies are untrusted and are never logged.
+        pass
+
+    logger.warning(
+        "Gemini request rejected; provider_status_code=%d "
+        "provider_error_status=%s provider_error_code=%s",
+        response.status_code,
+        provider_status,
+        provider_code,
+    )
 
 
 async def _generate_openai_answer(question: str, settings: AISettings) -> str:
@@ -99,11 +136,20 @@ async def _generate_gemini_answer(question: str, settings: AISettings) -> str:
                 json=payload,
             )
             if response.status_code >= 400:
+                _log_gemini_http_error(response)
                 raise ProviderUnavailable
             data = response.json()
     except httpx.TimeoutException as exc:
+        logger.warning(
+            "Gemini request timed out; failure_type=%s",
+            type(exc).__name__,
+        )
         raise ProviderTimeout from exc
     except (httpx.HTTPError, ValueError) as exc:
+        logger.warning(
+            "Gemini request failed; failure_type=%s",
+            type(exc).__name__,
+        )
         raise ProviderUnavailable from exc
 
     try:
@@ -114,9 +160,11 @@ async def _generate_gemini_answer(question: str, settings: AISettings) -> str:
             if isinstance(part.get("text"), str) and part["text"].strip()
         ).strip()
     except (KeyError, IndexError, TypeError, AttributeError):
+        logger.warning("Gemini returned an unusable response; failure_type=invalid_response")
         raise ProviderUnavailable from None
 
     if not answer:
+        logger.warning("Gemini returned an empty answer; failure_type=empty_response")
         raise ProviderUnavailable
     return answer[:4000]
 
