@@ -1,95 +1,93 @@
 # System Architecture
 
-**Current state:** Static single-page prototype  
-**Status:** Descriptive architecture and proposed future direction
+**Current state:** Static website connected to a separate FastAPI assistant backend  
+**Status:** Live-AI integration implemented; Phase 3 learner testing and quality assurance is the next milestone
 
 ## 1. Current architecture
 
-The current public prototype is implemented in a single `index.html` file containing HTML, CSS and browser-side JavaScript.
+The public website is hosted on GitHub Pages. Its browser-based Learning Assistant calls a separately hosted FastAPI service on Render.
 
 ```text
-Visitor
+Learner
   |
   v
-Static HTML page (index.html)
-  |-- HTML: page structure and content
-  |-- CSS: responsive presentation
-  |-- JavaScript: chat interface and event handling
-  |      |
-  |      v
-  |   Local demoAnswer() rules
-  |      |
-  |      v
-  |   Prepared response displayed in browser
+GitHub Pages website
+  |-- index.html (HTML and responsive CSS)
+  |-- js/assistant.js (chat interface and API request)
+  |
+  | HTTPS POST /api/v1/assistant/respond
+  v
+Render-hosted FastAPI backend
+  |-- Request validation (question field, length limits)
+  |-- CORS allowlist and request-size protection
+  |-- Privacy-conscious application logging
+  |-- Provider selection from server-side environment
   |
   v
-GitHub Pages hosting
+Configured AI provider
+  |-- Gemini adapter
+  |-- OpenAI adapter
+  |
+  v
+Generated answer returned to the website
 ```
 
-There is currently no project API, live model, authentication service, application database or server-side conversation processing.
+The browser does not contain the provider API key. The backend reads credentials and provider selection from its server-side environment. The repository supports Gemini and OpenAI adapters; the active deployment provider is determined by the Render environment configuration.
 
-## 2. Current data flow
+## 2. Request and response flow
 
-1. A visitor types a question into the browser form.
-2. JavaScript trims the input and displays the question.
-3. The local `demoAnswer()` function matches selected keywords.
-4. A prepared response is rendered into the page using DOM text content.
-5. The browser does not send the question to a project AI backend.
+1. A learner enters a question in the website assistant.
+2. `js/assistant.js` sends a JSON request containing the `question` field to the Render endpoint.
+3. FastAPI validates the request and applies the configured request protections.
+4. The backend dispatches the question to the explicitly selected and configured provider.
+5. The backend returns an answer or a safe error response.
+6. The browser displays the answer as text in the chat interface.
 
-The prototype includes a 500-character input limit and a visible warning not to submit sensitive information. These controls do not constitute a full security or privacy assessment.
+The API endpoint is `POST /api/v1/assistant/respond`. The question is limited to 1,000 characters by the backend request model; the current browser input also has a 500-character limit.
 
-## 3. Proposed future architecture (not implemented)
+## 3. Backend capabilities
 
-Any live AI feature should be considered only after requirements, educational value, privacy, safeguarding, legal and security assessments.
+The backend currently includes:
+- FastAPI health and assistant endpoints.
+- Gemini and OpenAI provider adapters selected through server-side settings.
+- Learner-oriented instructions for clear, age-aware educational explanations.
+- Request validation and a 16 KiB HTTP body limit.
+- Configurable CORS origins.
+- Privacy-conscious application logs that avoid recording learner question bodies.
+- Defensive API response headers and safe provider error handling.
+- Optional Redis-backed rate limiting, disabled unless deliberately configured.
 
-```text
-Learner / Educator
-       |
-       v
-Accessible web interface
-       |
-       | HTTPS request
-       v
-Project backend / API gateway
-       |-- Authentication or session controls, if needed
-       |-- Input validation and abuse prevention
-       |-- Privacy-preserving logging policy
-       |-- Safety and policy checks
-       |
-       v
-Approved AI provider (optional)
-       |
-       v
-Output validation and safety handling
-       |
-       v
-User-facing response with AI disclosure
-```
+These controls are implementation features, not proof of a completed security audit or a guarantee against abuse.
 
-This is a conceptual design only. Provider, hosting, model, storage, authentication and monitoring choices have not been selected.
+## 4. Data and privacy boundaries
 
-## 4. Security boundaries
+- The project does not currently implement learner accounts or a project database.
+- Questions submitted through the assistant are sent from the website to the backend and then to the configured AI provider for response generation.
+- Provider credentials are intended to remain in the backend hosting environment, never in browser JavaScript or public repository files.
+- Do not submit passwords, personal identifiers, private records or other sensitive information.
+- Hosting platforms and external AI providers may have their own processing and retention practices; these must be reviewed before wider deployment.
+- Any future storage, analytics or account feature requires a documented purpose, access model, retention period, deletion process and appropriate consent.
 
-- Browser code is public and must be treated as untrusted.
-- Secrets must remain in a protected server-side environment.
-- The backend must not trust client-supplied identity, role or validation claims.
-- Any data store must have a documented purpose, access model, retention period and deletion process.
-- Third-party AI providers require due diligence covering data handling, retention, training use, location, security and contractual terms.
+## 5. Responsible AI and safeguarding
 
-## 5. Architecture decision records
+The backend includes educational instructions that encourage clear explanations, uncertainty disclosure, verification with trusted sources and care around sensitive personal information. These instructions are safeguards, not a substitute for human oversight, curriculum validation, professional advice or child safeguarding procedures.
 
-Material choices should be recorded in short Architecture Decision Records (ADRs), including context, options, decision, consequences and date. Record a decision before introducing a live AI provider, database, authentication, analytics or a new hosting platform.
+Before research or testing involving minors, establish the required ethics review, informed consent/assent, safeguarding arrangements and data-protection plan.
 
-## 6. Quality attributes to validate
+## 6. Phase 3 quality assurance
 
-- Accessibility and usability.
-- Privacy and data minimisation.
-- Security and resilience.
-- Accuracy and educational suitability.
-- Explainability and transparency.
-- Maintainability and portability.
-- Performance under realistic network conditions.
+The next milestone is structured testing across:
+- Subjects: Mathematics, English, Biology, Chemistry, Physics, Business Studies and Civic Education.
+- Learner levels: secondary, polytechnic and university.
+- Quality dimensions: factual accuracy, clarity, age-appropriateness, safety, bias, usability, accessibility, mobile behaviour and low-bandwidth performance.
+
+Record test prompts, expected outcomes, observed results, defects and fixes. A successful integration test does not establish broad educational effectiveness or production readiness.
 
 ## 7. Deployment
 
-GitHub Pages is the current published hosting target. Cloudflare Pages is a proposed additional deployment. Any deployment change must preserve the existing repository, `main` branch and working GitHub Pages site unless a separately reviewed migration plan is approved.
+- Website: GitHub Pages.
+- API: Render-hosted FastAPI service.
+- The website calls the API over HTTPS.
+- Changes to hosting, CORS or API configuration must preserve the existing working website and keep secrets out of the repository.
+
+Any hosting migration must be reviewed and tested separately before changing the current deployment.
