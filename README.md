@@ -2,20 +2,20 @@
 
 **Empowering African Learners Through AI**
 
-[![Development status](https://img.shields.io/badge/status-Phase%202%20prototype-blue)](https://github.com/kswisskanopoly/AI-EduConnect-Africa)
+[![Development status](https://img.shields.io/badge/status-Live%20AI%20integration%20%7C%20Phase%203%20QA-blue)](https://github.com/kswisskanopoly/AI-EduConnect-Africa)
 [![Security policy](https://img.shields.io/badge/security-policy%20published-informational)](SECURITY.md)
 [![Hosted on GitHub Pages](https://img.shields.io/badge/hosting-GitHub%20Pages-brightgreen)](https://kswisskanopoly.github.io/AI-EduConnect-Africa/)
 
-AI EduConnect Africa is an early-stage education technology project exploring how accessible digital learning support and responsible artificial intelligence can help learners across Africa build knowledge, digital confidence and career readiness.
+AI EduConnect Africa is an education technology project developing accessible digital learning support and responsible AI assistance for learners across Africa.
 
-> **Current implementation status:** The public website is a static HTML, CSS and JavaScript prototype. Its Learning Assistant uses prepared, rule-based responses in the browser. It is not connected to a live AI model, user accounts, a database or a server-side application. Planned capabilities are identified as planned throughout this repository.
+> **Current implementation status:** The public GitHub Pages website is built with HTML, CSS and JavaScript. Its Learning Assistant sends learner questions to the project API hosted on Render. The FastAPI backend supports server-configured AI providers, including Gemini, and returns generated answers to the website. The project has reached the live-AI integration milestone; the next milestone is Phase 3 learner testing and quality assurance. A successful integration test does not establish curriculum alignment, educational effectiveness, production readiness or suitability for unsupervised use by children. The project does not currently provide learner accounts or a project database.
 
 ## Contents
 
 - [Project purpose](#project-purpose)
 - [Problem and intended contribution](#problem-and-intended-contribution)
 - [Target users](#target-users)
-- [Current prototype](#current-prototype)
+- [Live AI integration](#live-ai-integration)
 - [Technical overview](#technical-overview)
 - [Responsible AI, privacy and security](#responsible-ai-privacy-and-security)
 - [Research and evaluation approach](#research-and-evaluation-approach)
@@ -57,25 +57,26 @@ The intended stakeholder groups are:
 
 Specific age groups, accessibility needs, languages and deployment contexts must be defined through stakeholder research before production use.
 
-## Current prototype
+## Live AI integration
 
-The existing `index.html` provides:
+The public website and backend are connected through the assistant endpoint:
 
-- A responsive project landing page.
-- Project overview and mission sections.
-- An interactive Learning Assistant demonstration.
-- Prepared guidance for study planning, digital skills, online safety, career exploration and introductory mathematics questions.
-- Three starter learning pathways.
-- A visible notice explaining that the assistant is a demo and advising visitors not to submit private or sensitive information.
+1. The browser interface in `index.html` loads `js/assistant.js`.
+2. The client sends the learner question as JSON to the Render API endpoint `POST /api/v1/assistant/respond`.
+3. The FastAPI backend validates the question and dispatches it to the explicitly configured server-side provider.
+4. The provider adapter supports Gemini and OpenAI; the active provider and credentials are configured in the hosting environment, not in browser code.
+5. The API returns the generated answer to the browser interface.
 
-### What the prototype does not do
+The repository includes learner-oriented system instructions, input validation, bounded request sizes, privacy-conscious application logging, defensive response headers and safe provider error handling. The website displays a LIVE AI label and warns users not to submit sensitive information.
 
-- It does not call a live AI model or external AI API.
-- It does not authenticate users or maintain learner accounts.
-- It does not save chat conversations to a project database.
-- It does not provide verified curriculum-aligned answers or a curated resource catalogue.
-- It has not been established as suitable for unsupervised use by children.
-- It has not undergone a formal independent security, accessibility or educational-effectiveness audit.
+### Current limitations
+
+- No learner accounts, authentication or project database are implemented.
+- The repository does not establish that answers are verified against a national curriculum or curated educational resource set.
+- AI-generated responses can be inaccurate and require verification.
+- Broad subject coverage, learner-level suitability, accessibility, safety and mobile usability still require structured testing.
+- The integration has not been established as suitable for unsupervised use by children.
+- A successful integration or mathematics test is not a substitute for independent security, accessibility or educational-effectiveness evaluation.
 
 ## Technical overview
 
@@ -84,11 +85,11 @@ The existing `index.html` provides:
 | User interface | HTML5 | Component-based interface if justified |
 | Styling | CSS3 | Design tokens and tested responsive patterns |
 | Interaction | Browser JavaScript | Modular, tested application logic |
-| Assistant | Prepared rule-based responses | Evaluated AI service behind a secure server-side API |
-| Hosting | GitHub Pages | Additional Cloudflare Pages deployment after verification |
-| Data | No project backend or database | Data minimisation, consent and governance before collection |
+| Assistant | Browser interface connected to the FastAPI assistant API; server-side provider adapters include Gemini and OpenAI | Structured evaluation, safeguards and monitored release |
+| Hosting | GitHub Pages website and Render-hosted FastAPI backend | Additional hosting changes only after verification |
+| Data | No learner accounts or project database; questions are sent to the configured AI provider through the backend | Data minimisation, consent and governance before any collection or storage |
 
-The current architecture is intentionally static. See [System Architecture](docs/ARCHITECTURE.md).
+The current system uses a static website with a separate API backend. See [System Architecture](docs/ARCHITECTURE.md) and [Backend Guide](backend/README.md).
 
 ## Responsible AI, privacy and security
 
@@ -142,12 +143,19 @@ See [Research Protocol](docs/RESEARCH_PROTOCOL.md) and [Publication Plan](docs/P
 
 This project is licensed under the [Apache License, Version 2.0](LICENSE). You may obtain a copy of the License at https://www.apache.org/licenses/LICENSE-2.0.
 
+### Phase 3 — Learner testing and quality assurance
+- [ ] Test Mathematics, English, Biology, Chemistry, Physics, Business Studies and Civic Education.
+- [ ] Evaluate explanations for secondary, polytechnic and university learning levels.
+- [ ] Test accuracy, clarity, age-appropriateness, safety and refusal behaviour.
+- [ ] Test mobile usability, accessibility and performance on low-bandwidth connections.
+- [ ] Record test cases, results, defects and fixes before making broader readiness claims.
+- [ ] Establish appropriate consent, safeguarding and ethics procedures before any testing involving minors.
+
 ### Future product development
 - [ ] Curate and verify educational resources.
-- [ ] Evaluate a secure server-side AI integration.
-- [ ] Implement suitable abuse prevention, monitoring and human escalation.
-- [ ] Conduct usability, accessibility, safety and educational evaluation.
-- [ ] Assess deployment options, including Cloudflare Pages, without disrupting GitHub Pages.
+- [ ] Review monitoring, abuse prevention and human escalation controls for deployment.
+- [ ] Conduct independent security, accessibility, safety and educational evaluation.
+- [ ] Assess deployment changes without disrupting the existing GitHub Pages site.
 
 ### Research dissemination
 - [ ] Complete a documented literature review.
@@ -203,11 +211,13 @@ For academic publications, cite the specific software version or release used wh
 
 - **Repository:** https://github.com/kswisskanopoly/AI-EduConnect-Africa
 - **Current GitHub Pages site:** https://kswisskanopoly.github.io/AI-EduConnect-Africa/
+- **Render API:** https://ai-educonnect-africa.onrender.com
+- **Backend guide:** [backend/README.md](backend/README.md)
 - **Security policy:** [SECURITY.md](SECURITY.md)
 
 ## Limitations
 
-AI EduConnect Africa is a developing prototype. Its educational impact, model performance, security posture, legal compliance and suitability for particular learner groups have not yet been independently established. The project will make claims only when supported by documented implementation and evaluation evidence.
+AI EduConnect Africa is a developing live-AI integration that is entering structured learner testing and quality assurance. Its educational impact, curriculum alignment, model performance across subjects and learner levels, security posture, legal compliance and suitability for particular learner groups have not yet been independently established. The project will make claims only when supported by documented implementation and evaluation evidence.
 
 ---
 
