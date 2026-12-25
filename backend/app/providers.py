@@ -104,7 +104,7 @@ async def _generate_openai_answer(question: str, settings: AISettings) -> str:
         answer = (response.output_text or "").strip()
         if not answer:
             raise ProviderUnavailable
-        return answer[:4000]
+        return answer
     except APITimeoutError as exc:
         raise ProviderTimeout from exc
     except (APIConnectionError, APIStatusError) as exc:
@@ -125,7 +125,7 @@ async def _generate_gemini_answer(question: str, settings: AISettings) -> str:
     payload = {
         "systemInstruction": {"parts": [{"text": EDUCATION_INSTRUCTIONS}]},
         "contents": [{"role": "user", "parts": [{"text": question}]}],
-        "generationConfig": {"maxOutputTokens": 500, "temperature": 0.3},
+        "generationConfig": {"maxOutputTokens": 1200, "temperature": 0.3},
     }
 
     try:
