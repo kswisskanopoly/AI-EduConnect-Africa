@@ -1,21 +1,21 @@
 # Python Backend Foundation
 
-This directory contains a separate Python API foundation for AI EduConnect Africa. It is additive: it does not replace or modify the existing static website in the repository root.
+This directory contains the FastAPI backend used by the AI EduConnect Africa website. The public GitHub Pages site calls this API for live AI assistant responses; the backend is deployed separately on Render.
 
 ## Current scope
 
 - FastAPI application with a health endpoint (`GET /health`).
 - Assistant capability-status endpoint (`GET /api/v1/assistant/status`).
 - Validated assistant request boundary (`POST /api/v1/assistant/respond`).
-- Environment-based configuration preparation for a future OpenAI integration.
+- Environment-based provider selection for server-side Gemini and OpenAI integrations.
 - Strict CORS allowlist for the published GitHub Pages origin; additional origins must be explicitly configured.
 - HTTP request-body limit of 16 KiB, enforced before application parsing.
 - Privacy-safe access logging that records method, path, and status only; learner content, query strings, headers, and credentials are excluded.
 - Automated tests for health, status, request validation, and AI configuration.
-- The OpenAI Responses API adapter is available when server-side configuration is complete; automated tests use mocked responses and do not make paid API calls.
+- Gemini and OpenAI provider adapters; automated tests use mocked responses and do not make paid API calls.
 - No user accounts, database, or learner records are included.
 
-The existing `index.html` learning assistant remains the current browser-based demonstration. This backend is not connected to the public website.
+The website chat client in `js/assistant.js` sends learner questions to `POST /api/v1/assistant/respond`. The backend routes requests to the provider selected in its server-side environment. The website does not contain provider credentials.
 
 ## Assistant request boundary
 
@@ -27,7 +27,7 @@ Send a JSON request to `POST /api/v1/assistant/respond`:
 }
 ```
 
-The question must contain 1–1,000 characters after surrounding whitespace is removed. Invalid requests receive HTTP 422. A valid request receives HTTP 503 while the provider is not configured. When valid OpenAI settings are supplied on the server, the backend sends the question to the OpenAI Responses API and returns an answer. Provider timeouts return HTTP 504; provider/network failures return HTTP 502. Provider error details and credentials are not returned to learners. Unexpected application errors return a generic HTTP 500 response without internal exception messages or file paths.
+The question must contain 1–1,000 characters after surrounding whitespace is removed. Invalid requests receive HTTP 422. A valid request is sent to the provider selected in the server-side environment. The Gemini adapter calls Gemini `generateContent`; the OpenAI adapter uses the OpenAI Responses API. If the selected provider is not configured, the backend returns HTTP 503. Provider timeouts return HTTP 504; provider/network failures return HTTP 502. Provider error details and credentials are not returned to learners. Unexpected application errors return a generic HTTP 500 response without internal exception messages or file paths.
 
 ## API documentation exposure
 
@@ -39,9 +39,11 @@ The backend reads these environment variables through `app.settings.load_ai_sett
 
 | Variable | Purpose |
 | --- | --- |
-| `AI_PROVIDER` | Defaults to `none`; use `openai` only after an integration is reviewed |
-| `OPENAI_API_KEY` | Private API credential; never commit or print it |
-| `OPENAI_MODEL` | Model identifier selected for the approved integration |
+| `AI_PROVIDER` | Selects the provider, for example `gemini` or `openai`; `none` disables provider requests |
+| `GEMINI_API_KEY` | Private Gemini API credential; never commit or print it |
+| `GEMINI_MODEL` | Gemini model identifier |
+| `OPENAI_API_KEY` | Private OpenAI API credential; never commit or print it |
+| `OPENAI_MODEL` | OpenAI model identifier |
 | `CORS_ALLOWED_ORIGINS` | Comma-separated list of exact browser origins allowed to read API responses; defaults to the GitHub Pages site origin and rejects `*` |
 
 A safe template is provided in `.env.example`. For local development, copy it to `.env` and keep the real values only in that private local file. The existing `.gitignore` excludes `.env` files.
@@ -52,7 +54,7 @@ Example local setup:
 cp .env.example .env
 ```
 
-The OpenAI provider adapter is implemented, but keep `AI_PROVIDER=none` until a private server environment is deliberately configured and the deployment has been reviewed. Set `AI_PROVIDER=openai`, `OPENAI_API_KEY`, and `OPENAI_MODEL` only in the hosting provider's secret/environment settings or a private local `.env` file. Never commit a real key or paste it into GitHub, issues, pull requests, or chat. A configured status is not a connectivity test; the first real learner request will use the configured model and may incur API charges.
+The provider adapters require server-side environment configuration. Set `AI_PROVIDER` to the intended provider and supply its matching credential and model settings only in the hosting provider's secret/environment settings or a private local `.env` file. Never commit a real key or paste it into GitHub, issues, pull requests, or chat. A configured status is not a connectivity test; a real request is needed to verify provider connectivity and may incur provider charges. Never commit a real key or paste it into GitHub, issues, pull requests, or chat. A configured status is not a connectivity test; the first real learner request will use the configured model and may incur API charges.
 
 ## Requirements
 
@@ -108,7 +110,7 @@ python -m pytest -q
 - Only `GET` and `POST` methods and the `Content-Type` request header are allowed by CORS.
 - Configure any additional production website origin explicitly in the hosting environment; never use `*`.
 - Logging, privacy, hosting, and other production security controls still require review before connecting the public website.
-- The status endpoint intentionally reports that live AI is not connected.
+- The assistant status endpoint reports configuration information; it does not make a provider network request and must not be treated as a live connectivity test.
 
 ## Shared rate limiting and abuse protection
 
