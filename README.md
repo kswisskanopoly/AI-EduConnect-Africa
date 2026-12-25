@@ -135,8 +135,12 @@ See [Research Protocol](docs/RESEARCH_PROTOCOL.md) and [Publication Plan](docs/P
 - [x] Establish the international documentation and research-planning foundation.
 - [ ] Confirm project requirements with stakeholders.
 - [ ] Finalise privacy, safeguarding and research ethics procedures.
-- [ ] Select and document an appropriate software licence.
+- [x] Select and document the Apache License 2.0 in the root `LICENSE` file.
 - [ ] Establish repeatable testing and release procedures.
+
+## License
+
+This project is licensed under the [Apache License, Version 2.0](LICENSE). You may obtain a copy of the License at https://www.apache.org/licenses/LICENSE-2.0.
 
 ### Future product development
 - [ ] Curate and verify educational resources.
