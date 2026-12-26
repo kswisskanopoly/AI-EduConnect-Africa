@@ -1,0 +1,14 @@
+
+/* Accessible visual learning aids shared by the homepage and Learning Hub. */
+.visual-aid{margin-top:16px;padding:18px;background:#fff;border:1px solid #cbdce8;border-radius:16px;box-shadow:0 8px 24px rgba(16,43,70,.07);max-width:100%;overflow:hidden}
+.visual-aid-heading>span{font-size:.7rem;letter-spacing:.12em;font-weight:850;color:#0c827c}
+.visual-aid-heading h3{margin:5px 0;color:#102b46;font-size:1.18rem}
+.visual-aid-heading p{margin:0 0 15px;color:#52677b;font-size:.9rem}
+.diagram-flow{display:flex;align-items:stretch;gap:8px;overflow-x:auto;padding:3px 2px 10px;scroll-snap-type:x proximity}
+.diagram-node{flex:1 0 132px;max-width:190px;min-height:142px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 10px;background:linear-gradient(180deg,#f4f9fc,#eaf4f8);border:1px solid #d6e5ee;border-radius:13px;scroll-snap-align:start}
+.diagram-symbol{font-size:1.8rem;line-height:1.3;margin-bottom:7px}
+.diagram-node strong{color:#153c5b;font-size:.88rem}
+.diagram-node small{display:block;color:#536a7d;font-size:.76rem;line-height:1.4;margin-top:5px}
+.diagram-arrow{align-self:center;color:#0c8b83;font-size:1.3rem;font-weight:900;flex:0 0 auto}
+.diagram-note{font-size:.78rem;color:#617487;background:#f7fafc;border-left:3px solid #f2b84b;padding:9px 11px;margin:12px 0 0}
+@media(max-width:600px){.visual-aid{padding:14px}.diagram-node{flex-basis:145px}.diagram-arrow{font-size:1.1rem}}
