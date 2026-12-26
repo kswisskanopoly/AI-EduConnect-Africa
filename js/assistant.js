@@ -18,7 +18,7 @@
 
   function appendInline(parent, source) {
     const text = source.replace(/\\([\\\\*_~`#])/g, '$1');
-    const tokenPattern = /(\*\*|__)(.+?)\1|(?<!\*)\*([^*\n]+)\*|(?<!_)_([^_\n]+)_|`([^`]+)`|(\\\(|\\\[)(.+?)(?:\\\)|\\\])/g;
+    const tokenPattern = /(\*\*|__)(.+?)\1|\*([^*\n]+)\*|_([^_\n]+)_|`([^`]+)`|(\\\(|\\\[)(.+?)(?:\\\)|\\\])/g;
     let last = 0;
     let match;
     while ((match = tokenPattern.exec(text)) !== null) {
@@ -193,6 +193,7 @@
   async function submitQuestion(question) {
     const fileForRequest = selectedFile;
     selectedFile = null;
+    addMessage(fileForRequest ? '📎 ' + fileForRequest.name + (question ? ': ' + question : '') : question, 'user');
     const responseBubble = addMessage('Thinking…', 'bot');
     input.disabled = true;
     submitButton.disabled = true;
