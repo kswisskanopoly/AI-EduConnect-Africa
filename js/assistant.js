@@ -4,7 +4,7 @@
   const messages = document.getElementById('messages');
   const form = document.getElementById('chatForm');
   const input = document.getElementById('question');
-  const submitButton = form.querySelector('button[type="submit"]');
+  const submitButton = form.querySelector('button');
   const API_URL = 'https://ai-educonnect-africa.onrender.com/api/v1/assistant/respond';
   const REQUEST_TIMEOUT_MS = 90000;
 
