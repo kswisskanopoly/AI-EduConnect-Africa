@@ -160,7 +160,13 @@
           <button type="button" data-question="How do I stay safe online?">Online safety</button>
         </div>
         <form class="composer" id="chatForm">
-          <input id="question" type="text" maxlength="500" placeholder="Ask a learning question..." aria-label="Your learning question" required>
+          <input id="question" type="text" maxlength="500" placeholder="Ask a learning question..." aria-label="Your learning question">
+          <input id="uploadFile" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" hidden>
+          <input id="scanFile" type="file" accept="image/*" capture="environment" hidden>
+          <button id="uploadButton" type="button" aria-label="Upload a PDF or image">Upload</button>
+          <button id="scanButton" type="button" aria-label="Scan a page using your camera">Scan</button>
+          <button id="speakButton" type="button" aria-label="Read the latest answer aloud">Speaker</button>
+          <button id="stopSpeakButton" type="button" aria-label="Stop reading aloud">Stop</button>
           <button type="submit">Ask</button>
         </form>
       </div>
