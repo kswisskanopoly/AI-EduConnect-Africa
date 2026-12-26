@@ -193,7 +193,7 @@
   async function submitQuestion(question) {
     const fileForRequest = selectedFile;
     selectedFile = null;
-    addMessage(fileForRequest ? '📎 ' + fileForRequest.name + (question ? ': ' + question : '') : question, 'user');
+    addMessage(fileForRequest ? '📎 ' + fileForRequest.name + ': ' + (question || 'Please explain this material.') : question, 'user');
     const responseBubble = addMessage('Thinking…', 'bot');
     input.disabled = true;
     submitButton.disabled = true;
