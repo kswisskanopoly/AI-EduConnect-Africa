@@ -125,7 +125,7 @@ async def _generate_gemini_answer(question: str, settings: AISettings) -> str:
     payload = {
         "systemInstruction": {"parts": [{"text": EDUCATION_INSTRUCTIONS}]},
         "contents": [{"role": "user", "parts": [{"text": question}]}],
-        "generationConfig": {"maxOutputTokens": 1200, "temperature": 0.3},
+        "generationConfig": {"maxOutputTokens": 3000, "temperature": 0.3},
     }
 
     try:
@@ -166,7 +166,7 @@ async def _generate_gemini_answer(question: str, settings: AISettings) -> str:
     if not answer:
         logger.warning("Gemini returned an empty answer; failure_type=empty_response")
         raise ProviderUnavailable
-    return answer[:4000]
+    return answer[:12000]
 
 
 async def generate_answer(question: str, settings: AISettings) -> str:
@@ -197,7 +197,7 @@ async def generate_answer_with_file(question: str, mime_type: str, content: byte
                 {"inline_data": {"mime_type": mime_type, "data": base64.b64encode(content).decode("ascii")}},
             ],
         }],
-        "generationConfig": {"maxOutputTokens": 1200, "temperature": 0.3},
+        "generationConfig": {"maxOutputTokens": 3000, "temperature": 0.3},
     }
     try:
         async with httpx.AsyncClient(timeout=30.0) as client:
@@ -228,4 +228,4 @@ async def generate_answer_with_file(question: str, mime_type: str, content: byte
         raise ProviderUnavailable from None
     if not answer:
         raise ProviderUnavailable
-    return answer[:4000]
+    return answer[:12000]
