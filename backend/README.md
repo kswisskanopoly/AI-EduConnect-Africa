@@ -7,15 +7,16 @@ This directory contains the FastAPI backend used by the AI EduConnect Africa web
 - FastAPI application with a health endpoint (`GET /health`).
 - Assistant capability-status endpoint (`GET /api/v1/assistant/status`).
 - Validated assistant request boundary (`POST /api/v1/assistant/respond`).
+- Bounded PDF/image analysis endpoint (`POST /api/v1/assistant/respond-with-file`) for Gemini; supported files are PDF, JPG, PNG, and WEBP up to 3 MB, processed in memory without persistent storage.
 - Environment-based provider selection for server-side Gemini and OpenAI integrations.
 - Strict CORS allowlist for the published GitHub Pages origin; additional origins must be explicitly configured.
-- HTTP request-body limit of 16 KiB, enforced before application parsing.
+- HTTP request-body limit of 5 MiB, enforced before application parsing; file uploads are separately limited to 3 MiB.
 - Privacy-safe access logging that records method, path, and status only; learner content, query strings, headers, and credentials are excluded.
 - Automated tests for health, status, request validation, and AI configuration.
 - Gemini and OpenAI provider adapters; automated tests use mocked responses and do not make paid API calls.
 - No user accounts, database, or learner records are included.
 
-The website chat client in `js/assistant.js` sends learner questions to `POST /api/v1/assistant/respond`. The backend routes requests to the provider selected in its server-side environment. The website does not contain provider credentials.
+The website chat client in `js/assistant.js` sends learner questions to `POST /api/v1/assistant/respond`. Learners can also attach one supported PDF or image to `POST /api/v1/assistant/respond-with-file`; this endpoint is Gemini-only, validates MIME type and file signatures, and does not persist uploads. The backend routes requests to the provider selected in its server-side environment. The website does not contain provider credentials.
 
 ## Assistant request boundary
 
@@ -27,7 +28,7 @@ Send a JSON request to `POST /api/v1/assistant/respond`:
 }
 ```
 
-The question must contain 1–1,000 characters after surrounding whitespace is removed. Invalid requests receive HTTP 422. A valid request is sent to the provider selected in the server-side environment. The Gemini adapter calls Gemini `generateContent`; the OpenAI adapter uses the OpenAI Responses API. If the selected provider is not configured, the backend returns HTTP 503. Provider timeouts return HTTP 504; provider/network failures return HTTP 502. Provider error details and credentials are not returned to learners. Unexpected application errors return a generic HTTP 500 response without internal exception messages or file paths.
+The question must contain 1–1,000 characters after surrounding whitespace is removed. The file-analysis endpoint accepts one PDF or image file up to 3 MB; the multipart request is bounded by a 5 MiB middleware limit. Invalid requests receive HTTP 422. A valid request is sent to the provider selected in the server-side environment. The Gemini adapter calls Gemini `generateContent`; the OpenAI adapter uses the OpenAI Responses API. If the selected provider is not configured, the backend returns HTTP 503. Provider timeouts return HTTP 504; provider/network failures return HTTP 502. Provider error details and credentials are not returned to learners. Unexpected application errors return a generic HTTP 500 response without internal exception messages or file paths.
 
 ## API documentation exposure
 
@@ -132,7 +133,7 @@ This is one layer of abuse protection, not user authentication, a guarantee agai
 
 ## HTTP request-size protection
 
-The API rejects HTTP request bodies larger than **16 KiB (16,384 bytes)** with HTTP 413 before passing the body to route handlers. The limit is checked against the declared Content-Length when present and against the actual streamed body, so clients cannot bypass it by omitting or understating that header. Request bodies are buffered only up to the configured limit. This protects the backend from unexpectedly large payloads; it does not replace edge-level limits at the hosting provider or a WAF.
+The API rejects HTTP request bodies larger than **5 MiB (5,242,880 bytes)** with HTTP 413 before passing the body to route handlers. The limit is checked against the declared Content-Length when present and against the actual streamed body, so clients cannot bypass it by omitting or understating that header. Request bodies are buffered only up to the configured limit. The file-analysis route applies a stricter 3 MiB per-file limit. This protects the backend from unexpectedly large payloads; it does not replace edge-level limits at the hosting provider or a WAF.
 
 
 ## Backend security response headers

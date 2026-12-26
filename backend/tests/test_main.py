@@ -6,6 +6,48 @@ from app.main import app
 client = TestClient(app)
 
 
+
+def test_file_endpoint_rejects_unsupported_media_type():
+    response = client.post(
+        "/api/v1/assistant/respond-with-file",
+        data={"question": "Explain this."},
+        files={"file": ("notes.txt", b"plain text", "text/plain")},
+    )
+    assert response.status_code == 415
+
+
+def test_file_endpoint_rejects_mismatched_file_signature():
+    response = client.post(
+        "/api/v1/assistant/respond-with-file",
+        data={"question": "Explain this."},
+        files={"file": ("notes.pdf", b"not a PDF", "application/pdf")},
+    )
+    assert response.status_code == 415
+
+
+def test_file_endpoint_returns_mocked_gemini_answer(monkeypatch):
+    from app import main
+    from app.settings import AISettings
+
+    async def fake_file_answer(question, mime_type, content, settings):
+        assert question == "Explain this page."
+        assert mime_type == "image/png"
+        assert content.startswith(b"\x89PNG")
+        assert settings.gemini_configured
+        return "This page explains the water cycle."
+
+    monkeypatch.setattr(main, "load_ai_settings", lambda: AISettings(provider="gemini", gemini_api_key="test-key"))
+    monkeypatch.setattr(main, "generate_answer_with_file", fake_file_answer)
+    png = b"\x89PNG\r\n\x1a\n" + b"test-image-data"
+    response = client.post(
+        "/api/v1/assistant/respond-with-file",
+        data={"question": "Explain this page."},
+        files={"file": ("page.png", png, "image/png")},
+    )
+    assert response.status_code == 200
+    assert response.json() == {"answer": "This page explains the water cycle."}
+
+
 def test_health_check_returns_ok():
     response = client.get("/health")
 

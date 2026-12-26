@@ -4,13 +4,21 @@
   const messages = document.getElementById('messages');
   const form = document.getElementById('chatForm');
   const input = document.getElementById('question');
-  const submitButton = form.querySelector('button');
+  const submitButton = form.querySelector('button[type="submit"]');
   const API_URL = 'https://ai-educonnect-africa.onrender.com/api/v1/assistant/respond';
+  const FILE_API_URL = 'https://ai-educonnect-africa.onrender.com/api/v1/assistant/respond-with-file';
+  const uploadInput = document.getElementById('uploadFile');
+  const scanInput = document.getElementById('scanFile');
+  const uploadButton = document.getElementById('uploadButton');
+  const scanButton = document.getElementById('scanButton');
+  const speakButton = document.getElementById('speakButton');
+  const stopSpeakButton = document.getElementById('stopSpeakButton');
+  let selectedFile = null;
   const REQUEST_TIMEOUT_MS = 90000;
 
   function appendInline(parent, source) {
     const text = source.replace(/\\([\\\\*_~`#])/g, '$1');
-    const tokenPattern = /(\*\*|__)(.+?)\1|(?<!\*)\*([^*\n]+)\*|(?<!_)_([^_\n]+)_|`([^`]+)`|(\\\(|\\\[)(.+?)(?:\\\)|\\\])/g;
+    const tokenPattern = /(\*\*|__)(.+?)\1|\*([^*\n]+)\*|_([^_\n]+)_|`([^`]+)`|(\\\(|\\\[)(.+?)(?:\\\)|\\\])/g;
     let last = 0;
     let match;
     while ((match = tokenPattern.exec(text)) !== null) {
@@ -163,16 +171,38 @@
     throw lastError || new Error('The learning assistant is temporarily unavailable. Please try again.');
   }
 
+  async function requestFileAnswer(question, file) {
+    const body = new FormData();
+    body.append('question', question || 'Please explain the attached learning material in simple, step-by-step language.');
+    body.append('file', file, file.name);
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    try {
+      const response = await fetch(FILE_API_URL, { method: 'POST', body, signal: controller.signal, mode: 'cors', credentials: 'omit' });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.detail || 'The file could not be processed. Please try another file.');
+      if (typeof data.answer !== 'string' || !data.answer.trim()) throw new Error('The assistant returned an empty answer. Please try again.');
+      return data.answer;
+    } catch (error) {
+      if (error.name === 'AbortError') throw new Error('File processing took too long. Please try again.');
+      if (error instanceof TypeError) throw new Error('We could not reach the learning service. Check your connection and try again.');
+      throw error;
+    } finally { window.clearTimeout(timeout); }
+  }
+
   async function submitQuestion(question) {
-    const pending = addMessage('Thinking…', 'bot');
+    const fileForRequest = selectedFile;
+    selectedFile = null;
+    addMessage(fileForRequest ? '📎 ' + fileForRequest.name + ': ' + (question || 'Please explain this material.') : question, 'user');
+    const responseBubble = addMessage('Thinking…', 'bot');
     input.disabled = true;
     submitButton.disabled = true;
     submitButton.textContent = 'Thinking...';
     try {
-      const answer = await requestAnswer(question);
-      renderMarkdown(pending, answer);
+      const answer = fileForRequest ? await requestFileAnswer(question, fileForRequest) : await requestAnswer(question);
+      renderMarkdown(responseBubble, answer);
     } catch (error) {
-      renderMarkdown(pending, error.message || 'Unable to reach the learning assistant. Please try again.');
+      renderMarkdown(responseBubble, error.message || 'Unable to reach the learning assistant. Please try again.');
     } finally {
       input.disabled = false;
       submitButton.disabled = false;
@@ -185,11 +215,34 @@
   form.addEventListener('submit', function(event) {
     event.preventDefault();
     const question = input.value.trim();
-    if (!question || input.disabled) return;
-    addMessage(question, 'user');
+    if ((!question && !selectedFile) || input.disabled) return;
     input.value = '';
     submitQuestion(question);
   });
+
+  function acceptFile(file, source) {
+    if (!file) return;
+    const allowed = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+    if (!allowed.includes(file.type)) { addMessage('Please choose a PDF, JPG, PNG, or WEBP file.', 'bot'); return; }
+    if (file.size > 3 * 1024 * 1024) { addMessage('Please choose a file smaller than 3 MB.', 'bot'); return; }
+    selectedFile = file;
+    addMessage((source === 'scan' ? '📷 Scanned page: ' : '📎 Attached: ') + file.name + '. Add a question or press Ask to continue.', 'bot');
+  }
+  uploadButton.addEventListener('click', () => uploadInput.click());
+  scanButton.addEventListener('click', () => scanInput.click());
+  uploadInput.addEventListener('change', () => { acceptFile(uploadInput.files[0], 'upload'); uploadInput.value = ''; });
+  scanInput.addEventListener('change', () => { acceptFile(scanInput.files[0], 'scan'); scanInput.value = ''; });
+  speakButton.addEventListener('click', () => {
+    if (!('speechSynthesis' in window)) { addMessage('Audio reading is not supported in this browser. Try a newer browser or your phone accessibility reader.', 'bot'); return; }
+    const answers = messages.querySelectorAll('.msg.bot');
+    const latest = answers[answers.length - 1];
+    if (!latest) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(latest.innerText || latest.textContent);
+    utterance.lang = 'en-NG';
+    window.speechSynthesis.speak(utterance);
+  });
+  stopSpeakButton.addEventListener('click', () => { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); });
 
   document.querySelectorAll('[data-question]').forEach(function(button) {
     button.addEventListener('click', function() {

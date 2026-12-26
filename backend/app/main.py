@@ -7,13 +7,13 @@ explicitly selected, server-configured AI provider.
 from contextlib import asynccontextmanager
 import logging
 
-from fastapi import Depends, FastAPI, HTTPException, Request, status
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile, status
 from fastapi.responses import JSONResponse
 from redis.asyncio import Redis
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.providers import ProviderNotConfigured, ProviderTimeout, ProviderUnavailable, generate_answer
+from app.providers import ProviderNotConfigured, ProviderTimeout, ProviderUnavailable, generate_answer, generate_answer_with_file
 from app.rate_limit import enforce_assistant_rate_limit, load_rate_limit_settings
 from app.request_size import RequestSizeLimitMiddleware
 from app.settings import load_ai_settings
@@ -138,6 +138,41 @@ class AssistantRequest(BaseModel):
         description="A learner's question, limited to 1,000 characters.",
     )
 
+
+
+@app.post("/api/v1/assistant/respond-with-file", tags=["Assistant"])
+async def assistant_respond_with_file(
+    question: str = Form(default="Please explain this learning material in simple, step-by-step language.", min_length=1, max_length=1000),
+    file: UploadFile = File(...),
+    _: None = Depends(enforce_assistant_rate_limit),
+) -> dict[str, str]:
+    """Analyse one small PDF or image in memory; never store learner uploads."""
+    settings = load_ai_settings()
+    allowed_types = {"application/pdf", "image/jpeg", "image/png", "image/webp"}
+    if file.content_type not in allowed_types:
+        raise HTTPException(status_code=415, detail="Supported files are PDF, JPG, PNG, and WEBP.")
+    content = await file.read(3 * 1024 * 1024 + 1)
+    if len(content) > 3 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Please upload a file smaller than 3 MB.")
+    signatures = {
+        "application/pdf": content.startswith(b"%PDF-"),
+        "image/jpeg": content.startswith(b"\xff\xd8\xff"),
+        "image/png": content.startswith(b"\x89PNG\r\n\x1a\n"),
+        "image/webp": len(content) >= 12 and content.startswith(b"RIFF") and content[8:12] == b"WEBP",
+    }
+    if not content or not signatures.get(file.content_type, False):
+        raise HTTPException(status_code=415, detail="The file content does not match a supported file type.")
+    if settings.provider != "gemini":
+        raise HTTPException(status_code=503, detail="File analysis is currently available with the Gemini learning service.")
+    try:
+        answer = await generate_answer_with_file(question.strip(), file.content_type, content, settings)
+    except ProviderNotConfigured:
+        raise HTTPException(status_code=503, detail="The AI assistant is not configured yet.") from None
+    except ProviderTimeout:
+        raise HTTPException(status_code=504, detail="The AI service took too long to respond. Please try again.") from None
+    except ProviderUnavailable:
+        raise HTTPException(status_code=502, detail="The AI service could not analyse this file. Please try again.") from None
+    return {"answer": answer}
 
 @app.get("/health", response_model=HealthResponse, tags=["Operations"])
 async def health_check() -> HealthResponse:

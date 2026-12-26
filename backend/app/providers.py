@@ -176,3 +176,56 @@ async def generate_answer(question: str, settings: AISettings) -> str:
     if settings.provider == "gemini":
         return await _generate_gemini_answer(question, settings)
     raise ProviderNotConfigured
+
+
+async def generate_answer_with_file(question: str, mime_type: str, content: bytes, settings: AISettings) -> str:
+    """Send a validated PDF/image to Gemini without persisting the upload."""
+    import base64
+
+    if not settings.gemini_configured:
+        raise ProviderNotConfigured
+    url = (
+        "https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{settings.gemini_model}:generateContent"
+    )
+    payload = {
+        "systemInstruction": {"parts": [{"text": EDUCATION_INSTRUCTIONS}]},
+        "contents": [{
+            "role": "user",
+            "parts": [
+                {"text": question},
+                {"inline_data": {"mime_type": mime_type, "data": base64.b64encode(content).decode("ascii")}},
+            ],
+        }],
+        "generationConfig": {"maxOutputTokens": 1200, "temperature": 0.3},
+    }
+    try:
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            response = await client.post(
+                url,
+                headers={"x-goog-api-key": settings.gemini_api_key},
+                json=payload,
+            )
+            if response.status_code >= 400:
+                _log_gemini_http_error(response)
+                raise ProviderUnavailable
+            data = response.json()
+    except httpx.TimeoutException as exc:
+        logger.warning("Gemini file request timed out; failure_type=%s", type(exc).__name__)
+        raise ProviderTimeout from exc
+    except (httpx.HTTPError, ValueError) as exc:
+        logger.warning("Gemini file request failed; failure_type=%s", type(exc).__name__)
+        raise ProviderUnavailable from exc
+    try:
+        parts = data["candidates"][0]["content"]["parts"]
+        answer = " ".join(
+            part["text"].strip()
+            for part in parts
+            if isinstance(part.get("text"), str) and part["text"].strip()
+        ).strip()
+    except (KeyError, IndexError, TypeError, AttributeError):
+        logger.warning("Gemini returned an unusable file response; failure_type=invalid_response")
+        raise ProviderUnavailable from None
+    if not answer:
+        raise ProviderUnavailable
+    return answer[:4000]

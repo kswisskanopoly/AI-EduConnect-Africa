@@ -41,3 +41,8 @@ A suspected privacy or safeguarding incident should be reported through a privat
 ## 7. Review
 
 This document must be reviewed before any new data collection, analytics, accounts, database, AI API or research recruitment is introduced.
+
+
+## Learner file uploads and camera scans
+
+The assistant accepts one PDF, JPEG, PNG, or WEBP file at a time, up to 3 MiB, through its Gemini-powered file-analysis endpoint. The API validates the declared media type and basic file signature, processes the bytes in memory, and does not write the upload to persistent storage. The browser's Scan control uses the device file picker with an environment-camera capture hint where supported; camera availability and picker behavior depend on the browser and device. Do not upload documents containing passwords, identity numbers, private records, or other sensitive personal information. Provider processing is subject to the configured AI provider's terms and retention practices; do not describe provider-side processing as zero-retention.
