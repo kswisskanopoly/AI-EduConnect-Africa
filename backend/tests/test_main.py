@@ -32,13 +32,13 @@ def test_file_endpoint_returns_mocked_gemini_answer(monkeypatch):
     async def fake_file_answer(question, mime_type, content, settings):
         assert question == "Explain this page."
         assert mime_type == "image/png"
-        assert content.startswith(b"\\x89PNG")
+        assert content.startswith(b"\x89PNG")
         assert settings.gemini_configured
         return "This page explains the water cycle."
 
     monkeypatch.setattr(main, "load_ai_settings", lambda: AISettings(provider="gemini", gemini_api_key="test-key"))
     monkeypatch.setattr(main, "generate_answer_with_file", fake_file_answer)
-    png = b"\\x89PNG\\r\\n\\x1a\\n" + b"test-image-data"
+    png = b"\x89PNG\r\n\\x1a\n" + b"test-image-data"
     response = client.post(
         "/api/v1/assistant/respond-with-file",
         data={"question": "Explain this page."},
