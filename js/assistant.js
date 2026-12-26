@@ -111,6 +111,69 @@
     if (codeBlock) container.appendChild(codeBlock);
   }
 
+
+  const VISUAL_DIAGRAMS = [
+    { keys: ['photosynthesis'], title: 'Photosynthesis', subtitle: 'How plants use light energy to make food', note: 'Simplified process diagram; the light-dependent and light-independent reactions involve additional steps.', steps: [['☀️','Sunlight','Energy from the Sun'],['💧','Water + carbon dioxide','Water enters roots; carbon dioxide enters leaves'],['🌿','Green leaf','Chlorophyll captures light energy'],['🍃','Glucose + oxygen','The plant makes glucose and releases oxygen']] },
+    { keys: ['water cycle','hydrologic cycle'], title: 'The water cycle', subtitle: 'Water moves continuously through the environment', note: 'The cycle is continuous; water can move through several pathways.', steps: [['☀️','Sun heats water','Energy causes evaporation'],['☁️','Condensation','Water vapour cools into tiny droplets'],['🌧️','Precipitation','Water falls as rain, snow or hail'],['🌊','Collection','Water gathers in rivers, lakes and oceans']] },
+    { keys: ['electric circuit','electrical circuit','circuit'], title: 'A simple electric circuit', subtitle: 'A complete path allows electric current to flow', note: 'The bulb lights only when the circuit is closed and the components are connected correctly.', steps: [['🔋','Battery','Supplies electrical energy'],['〰️','Connecting wires','Provide a conducting path'],['💡','Bulb','Changes electrical energy into light and heat'],['🔁','Closed path','The loop returns to the battery']] },
+    { keys: ['food chain','ecosystem'], title: 'A simple food chain', subtitle: 'Energy passes from one organism to another', note: 'Real ecosystems contain many connected food chains called food webs.', steps: [['🌱','Grass','Producer makes its own food'],['🦗','Grasshopper','Primary consumer'],['🐸','Frog','Secondary consumer'],['🦅','Hawk','Higher-level consumer']] },
+    { keys: ['computer system','how computer works','computer components'], title: 'How a computer works', subtitle: 'Information moves through the main computer functions', note: 'Modern computers also use memory, networks and many supporting components.', steps: [['⌨️','Input','Keyboard, mouse or sensor'],['🧠','Processing','CPU works on instructions'],['🖥️','Output','Screen or speakers present results'],['💾','Storage','Files and information are saved']] },
+    { keys: ['internet','computer network','networking'], title: 'How information travels online', subtitle: 'A simplified view of a web request and response', note: 'Real internet traffic may pass through many routers, networks and security systems.', steps: [['📱','Your device','Sends a request'],['📡','Router / network','Forwards data towards the internet'],['🌐','Web server','Finds or prepares the requested content'],['↩️','Response','Data returns to your device']] },
+    { keys: ['digestive system','digestion'], title: 'The digestive system', subtitle: 'Food travels through organs that break it down and absorb nutrients', note: 'The liver, pancreas and gallbladder also support digestion.', steps: [['👄','Mouth','Chewing and saliva begin digestion'],['↘️','Oesophagus','Moves food to the stomach'],['🫧','Stomach','Mixes food with digestive juices'],['🧬','Small intestine','Most nutrient absorption occurs'],['➡️','Large intestine','Absorbs water and forms waste']] },
+    { keys: ['solar system','planets'], title: 'Our solar system', subtitle: 'The eight planets orbit the Sun', note: 'This order is correct, but the sizes and distances are not drawn to scale.', steps: [['☀️','Sun','The star at the centre'],['☿','Mercury · Venus','The two inner planets'],['🌍','Earth · Mars','The next two rocky planets'],['🪐','Jupiter · Saturn','The two largest planets'],['🔵','Uranus · Neptune','The two outer planets']] },
+    { keys: ['atom','atomic structure'], title: 'Basic atomic structure', subtitle: 'An atom has a nucleus and surrounding electrons', note: 'This is a simplified model. Electrons occupy quantum orbitals, not fixed planetary paths.', steps: [['＋','Protons','Positive charge in the nucleus'],['０','Neutrons','No electric charge in the nucleus'],['－','Electrons','Negative charge in orbitals around the nucleus']] } ,
+    { keys: ['plant cell','cell structure'], title: 'Main parts of a plant cell', subtitle: 'Structures that help a plant cell stay alive and function', note: 'This is a labelled parts guide, not a scale drawing. Plant cells also contain other structures.', steps: [['🧱','Cell wall','Provides support and protection'],['🫧','Cell membrane','Controls what enters and leaves'],['🟢','Chloroplasts','Contain chlorophyll for photosynthesis'],['💧','Large vacuole','Stores cell sap and helps maintain pressure'],['🔵','Nucleus','Contains genetic material and controls cell activities']] },
+    { keys: ['human heart','heart structure'], title: 'How blood flows through the heart', subtitle: 'A simplified route through the four chambers', note: 'The right side sends blood to the lungs; the left side sends oxygen-rich blood to the body.', steps: [['🩸','Body → right atrium','Blood returning from the body'],['⬇️','Right ventricle','Pumps blood to the lungs'],['🫁','Lungs → left atrium','Blood receives oxygen'],['❤️','Left ventricle','Pumps blood around the body']] },
+    { keys: ['triangle','geometry'], title: 'Triangle geometry', subtitle: 'A triangle has three sides, three vertices and three interior angles', note: 'The interior angles of every Euclidean triangle add up to 180 degrees.', steps: [['A','Vertex A','One corner of the triangle'],['B','Vertex B','Second corner of the triangle'],['C','Vertex C','Third corner of the triangle'],['∠A + ∠B + ∠C','Angle sum','The three interior angles total 180°']] },
+    { keys: ['respiratory system','human breathing'], title: 'The respiratory system', subtitle: 'Air travels through passages to the lungs', note: 'Gas exchange occurs in tiny air sacs called alveoli.', steps: [['👃','Nose / mouth','Air enters the body'],['↘️','Trachea','Air passes down the windpipe'],['🌿','Bronchi','Air moves into each lung'],['🫁','Alveoli','Oxygen enters blood; carbon dioxide leaves']] }
+  ];
+
+  function appendVisualAid(container, context) {
+    const text = String(context || '').toLowerCase();
+    const diagram = VISUAL_DIAGRAMS.find(item => item.keys.some(key => text.includes(key)));
+    if (!diagram) return;
+    const card = document.createElement('section');
+    card.className = 'visual-aid';
+    card.setAttribute('aria-label', 'Illustrated learning diagram: ' + diagram.title);
+    const heading = document.createElement('div');
+    heading.className = 'visual-aid-heading';
+    const eyebrow = document.createElement('span');
+    eyebrow.textContent = 'VISUAL LEARNING AID';
+    const title = document.createElement('h3');
+    title.textContent = diagram.title;
+    const subtitle = document.createElement('p');
+    subtitle.textContent = diagram.subtitle;
+    heading.append(eyebrow, title, subtitle);
+    const flow = document.createElement('div');
+    flow.className = 'diagram-flow';
+    diagram.steps.forEach((step, index) => {
+      const node = document.createElement('div');
+      node.className = 'diagram-node';
+      const symbol = document.createElement('span');
+      symbol.className = 'diagram-symbol';
+      symbol.setAttribute('aria-hidden', 'true');
+      symbol.textContent = step[0];
+      const label = document.createElement('strong');
+      label.textContent = step[1];
+      const detail = document.createElement('small');
+      detail.textContent = step[2];
+      node.append(symbol, label, detail);
+      flow.appendChild(node);
+      if (index < diagram.steps.length - 1) {
+        const arrow = document.createElement('span');
+        arrow.className = 'diagram-arrow';
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.textContent = '→';
+        flow.appendChild(arrow);
+      }
+    });
+    const note = document.createElement('p');
+    note.className = 'diagram-note';
+    note.textContent = diagram.note;
+    card.append(heading, flow, note);
+    container.appendChild(card);
+  }
+
   function addMessage(text, who) {
     const bubble = document.createElement('div');
     bubble.className = 'msg ' + who;
@@ -201,6 +264,7 @@
     try {
       const answer = fileForRequest ? await requestFileAnswer(question, fileForRequest) : await requestAnswer(question);
       renderMarkdown(responseBubble, answer);
+      appendVisualAid(responseBubble, question + ' ' + answer);
     } catch (error) {
       renderMarkdown(responseBubble, error.message || 'Unable to reach the learning assistant. Please try again.');
     } finally {
@@ -251,6 +315,9 @@
       form.requestSubmit();
     });
   });
+
+  const topicFromHub = new URLSearchParams(window.location.search).get('topic');
+  if (topicFromHub) input.value = 'Explain ' + topicFromHub + ' with a labelled diagram and simple step-by-step explanation.';
 
   document.getElementById('year').textContent = new Date().getFullYear();
 })();
