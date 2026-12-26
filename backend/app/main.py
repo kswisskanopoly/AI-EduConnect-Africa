@@ -94,6 +94,13 @@ async def privacy_safe_access_log(request, call_next):
 async def security_response_headers(request, call_next):
     """Add defensive browser security headers to every API response."""
     response = await call_next(request)
+    # API responses are not intended to be rendered as active documents.
+    # Keep the policy deliberately restrictive; do not add cross-origin
+    # isolation headers here because the public frontend calls this API.
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'none'; base-uri 'none'; form-action 'none'; "
+        "frame-ancestors 'none'; object-src 'none'"
+    )
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
