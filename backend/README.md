@@ -10,7 +10,7 @@ This directory contains the FastAPI backend used by the AI EduConnect Africa web
 - Bounded PDF/image analysis endpoint (`POST /api/v1/assistant/respond-with-file`) for Gemini; supported files are PDF, JPG, PNG, and WEBP up to 3 MB, processed in memory without persistent storage.
 - Environment-based provider selection for server-side Gemini and OpenAI integrations.
 - Strict CORS allowlist for the published GitHub Pages origin; additional origins must be explicitly configured.
-- HTTP request-body limit of 16 KiB, enforced before application parsing.
+- HTTP request-body limit of 5 MiB, enforced before application parsing; file uploads are separately limited to 3 MiB.
 - Privacy-safe access logging that records method, path, and status only; learner content, query strings, headers, and credentials are excluded.
 - Automated tests for health, status, request validation, and AI configuration.
 - Gemini and OpenAI provider adapters; automated tests use mocked responses and do not make paid API calls.
