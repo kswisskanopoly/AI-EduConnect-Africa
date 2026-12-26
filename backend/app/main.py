@@ -156,8 +156,8 @@ async def assistant_respond_with_file(
         raise HTTPException(status_code=413, detail="Please upload a file smaller than 3 MB.")
     signatures = {
         "application/pdf": content.startswith(b"%PDF-"),
-        "image/jpeg": content.startswith(b"\\xff\\xd8\\xff"),
-        "image/png": content.startswith(b"\\x89PNG\\r\\n\\x1a\\n"),
+        "image/jpeg": content.startswith(b"\xff\xd8\xff"),
+        "image/png": content.startswith(b"\x89PNG\r\n\\x1a\n"),
         "image/webp": len(content) >= 12 and content.startswith(b"RIFF") and content[8:12] == b"WEBP",
     }
     if not content or not signatures.get(file.content_type, False):
