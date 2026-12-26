@@ -3,7 +3,7 @@
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 
-DEFAULT_MAX_REQUEST_BODY_BYTES = 16 * 1024
+DEFAULT_MAX_REQUEST_BODY_BYTES = 5 * 1024 * 1024
 
 
 class RequestSizeLimitMiddleware:
