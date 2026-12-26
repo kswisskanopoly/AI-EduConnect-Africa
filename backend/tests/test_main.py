@@ -273,6 +273,7 @@ def test_unexpected_assistant_error_returns_generic_response_without_sensitive_d
 
 def test_security_response_headers_are_present_on_health_and_error_responses():
     expected_headers = {
+        "content-security-policy": "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'",
         "x-content-type-options": "nosniff",
         "x-frame-options": "DENY",
         "referrer-policy": "strict-origin-when-cross-origin",
