@@ -84,6 +84,12 @@ class FakeAsyncClient:
         assert "final Tashahhud and Taslim" in prompt
         assert "schools of jurisprudence" in prompt
         assert "For Hausa, French and Arabic" in prompt
+        assert "beginner present/continuous subject-aspect forms" in prompt
+        assert "Tana shan ruwa" in prompt
+        assert "Mun ci abinci" in prompt
+        assert "Do not give forms such as Mun cin or Sun cin" in prompt
+        assert "ordinary Hausa writing generally does not mark tone" in prompt
+        assert "comprehension questions in Hausa and English" in prompt
         assert "learner choice" in prompt
         return FakeResponse()
 
