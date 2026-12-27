@@ -67,6 +67,9 @@ class FakeAsyncClient:
         assert "For Commerce" in prompt
         assert "For English Language" in prompt
         assert "For Literature-in-English" in prompt
+        assert "not every literary device creates imagery" in prompt
+        assert "onomatopoeia" in prompt
+        assert "contextual effect" in prompt
         assert "For CRK" in prompt
         assert "For IRS/IRK" in prompt
         assert "For Hausa, French and Arabic" in prompt

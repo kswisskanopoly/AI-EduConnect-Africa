@@ -266,8 +266,53 @@
     { keys: ['bank reconciliation','bank reconciliation statement','reconcile bank statement'], title: 'Bank reconciliation · matching balances', subtitle: 'Explain and reconcile differences between the cash book and bank statement', note: 'First update the cash book for bank-originated items not yet recorded. Then reconcile timing differences such as unpresented cheques and deposits not yet credited. State whether the starting balance is favourable or an overdraft.', steps: [['1','Compare records','Compare the cash-book bank column with the statement.'],['2','Update cash book','Record charges, direct credits, standing orders and dishonoured cheques.'],['3','List timing items','Identify unpresented cheques and deposits in transit.'],['4','Prepare statement','Reconcile from a clearly stated favourable or overdraft balance.']] },
     { keys: ['income statement','statement of financial position','financial statements','profit and loss account','trading account'], title: 'Financial statements · profit and position', subtitle: 'Summarise business performance and financial position', note: 'The income statement covers a period; the statement of financial position is at a specific date. Profit is not the same as cash. Show workings for inventory, accruals, prepayments and depreciation when details are supplied.', steps: [['1','Classify items','Separate income, expenses, assets, liabilities and equity.'],['2','Calculate result','Prepare revenue and expense workings to find profit or loss.'],['3','Adjust carefully','Apply only supported adjustments such as closing inventory or accruals.'],['4','Show position','Present assets, liabilities and owner’s equity at the reporting date.']] },
     { keys: ['demand and supply','demand curve','supply curve','market equilibrium','law of demand','law of supply'], title: 'Demand and supply · market equilibrium', subtitle: 'The downward-sloping demand curve and upward-sloping supply curve meet at equilibrium', note: 'Above the equilibrium price, quantity supplied exceeds quantity demanded (surplus). Below it, quantity demanded exceeds quantity supplied (shortage). A change in the good’s own price causes movement along a curve; other factors can shift the whole curve.', steps: [['📉','Demand (D)','As price rises, quantity demanded usually falls.'],['📈','Supply (S)','As price rises, quantity supplied usually rises.'],['⚖️','Equilibrium (E)','Quantity demanded equals quantity supplied.']] },
+    { keys: ['literary devices','literary device','figures of speech','simile','metaphor','personification','alliteration','onomatopoeia','hyperbole','symbolism','irony'], title: 'Literary devices and their effects', subtitle: 'Writers make deliberate language choices to shape meaning and a reader’s response', note: 'Devices can create different effects, including imagery, sound, rhythm, emphasis, humour, tension and irony. Their effect depends on context; this diagram is a guide, not a fixed formula.', steps: [['🖼️','Figurative language','Simile, metaphor, personification and hyperbole'],['🔊','Sound devices','Alliteration, assonance, consonance and onomatopoeia'],['🔁','Pattern and meaning','Repetition, symbolism, irony and contrast'],['📖','Read in context','Identify the words, explain the effect and support the interpretation with textual evidence.']] },
     { keys: ['home trade','domestic trade','internal trade','foreign trade','international trade','import trade','export trade','entrepot trade','entrepôt trade'], title: 'Home trade and foreign trade', subtitle: 'Trade is classified by whether buying and selling takes place within one country or across national borders', note: 'Home trade takes place within one country and commonly involves wholesalers and retailers. Foreign trade takes place between countries and includes imports, exports and entrepôt trade. The diagram shows the main classifications, not every possible trading channel.', steps: [['🏠','Home trade','Within one country: wholesale trade and retail trade.'],['🌍','Foreign trade','Between countries: import, export and entrepôt trade.'],['📦','Import','Goods or services enter a country from abroad.'],['🚢','Export / entrepôt','Exports go abroad; entrepôt goods are imported for re-export.']] },
   ];
+
+  function createLiteraryDevicesDiagram() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 900 590');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Literary devices diagram. Writers choose figurative language such as simile, metaphor and personification; sound devices such as alliteration, assonance and onomatopoeia; and pattern or meaning devices such as repetition, symbolism, irony and contrast. Readers identify the words, explain their effect in context and support interpretations with evidence.');
+    svg.classList.add('literary-devices-diagram');
+    const add = (tag, attrs, value) => {
+      const node = document.createElementNS(ns, tag);
+      Object.entries(attrs || {}).forEach(([key, val]) => node.setAttribute(key, val));
+      if (value !== undefined && value !== null) node.textContent = value;
+      svg.appendChild(node);
+      return node;
+    };
+    const label = (x, y, value, size = 16, fill = '#153c5b', weight = 700) =>
+      add('text', { x, y, 'text-anchor': 'middle', 'font-size': size, fill, 'font-weight': weight }, value);
+    const multiline = (x, y, lines, size = 14, fill = '#52677b', weight = 600, gap = 23) =>
+      lines.forEach((line, index) => label(x, y + index * gap, line, size, fill, weight));
+    add('rect', { x: 0, y: 0, width: 900, height: 590, rx: 18, fill: '#f7fafc' });
+    add('rect', { x: 110, y: 24, width: 680, height: 66, rx: 12, fill: '#153c5b' });
+    label(450, 53, 'THE WRITER’S LANGUAGE CHOICES', 22, '#ffffff', 800);
+    label(450, 76, 'Literary devices shape meaning and the reader’s response', 14, '#e5f1f8', 600);
+    const groups = [
+      { x: 35, title: 'FIGURATIVE LANGUAGE', color: '#e6f3fb', items: ['Simile · “brave as a lion”', 'Metaphor · “time is a thief”', 'Personification · “wind whispered”', 'Hyperbole · deliberate exaggeration'] },
+      { x: 322, title: 'SOUND DEVICES', color: '#e8f5ee', items: ['Alliteration · “wild winds”', 'Assonance · repeated vowel sounds', 'Consonance · repeated consonant sounds', 'Onomatopoeia · “buzz”, “bang”'] },
+      { x: 609, title: 'PATTERN & MEANING', color: '#fff2d8', items: ['Repetition · repeated words or ideas', 'Symbolism · an object suggests an idea', 'Irony · contrast between expectation and reality', 'Contrast · differences placed together'] }
+    ];
+    groups.forEach(group => {
+      add('rect', { x: group.x, y: 125, width: 256, height: 255, rx: 12, fill: group.color, stroke: '#b8cbd8', 'stroke-width': 2 });
+      label(group.x + 128, 158, group.title, 15, '#153c5b', 800);
+      group.items.forEach((item, index) => {
+        add('circle', { cx: group.x + 19, cy: 195 + index * 48, r: 5, fill: '#168477' });
+        add('text', { x: group.x + 32, y: 200 + index * 48, 'font-size': 12.5, fill: '#29465d', 'font-weight': 600 }, item);
+      });
+    });
+    add('path', { d: 'M450 91 L450 112 M163 380 L163 411 L450 411 M450 380 L450 411 M737 380 L737 411 L450 411', fill: 'none', stroke: '#7892a5', 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    add('path', { d: 'M441 402 L450 414 L459 402', fill: 'none', stroke: '#7892a5', 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    add('rect', { x: 95, y: 435, width: 710, height: 105, rx: 12, fill: '#ffffff', stroke: '#9eb4c3', 'stroke-width': 2 });
+    label(450, 466, 'HOW TO ANALYSE A DEVICE', 18, '#153c5b', 800);
+    multiline(450, 494, ['1. Identify the exact word, phrase or pattern.', '2. Name the device and explain its effect in this particular context.', '3. Support your interpretation with a quotation or precise textual reference.'], 14, '#52677b', 600, 21);
+    label(450, 570, 'A device does not always create imagery: effects may include sound, rhythm, emphasis, mood or irony.', 12.5, '#52677b', 600);
+    return svg;
+  }
 
   function createTradeDiagram() {
     const ns = 'http://www.w3.org/2000/svg';
@@ -534,6 +579,7 @@
     subtitle.textContent = diagram.subtitle;
     heading.append(eyebrow, title, subtitle);
     card.appendChild(heading);
+    if (diagram.title === 'Literary devices and their effects') card.appendChild(createLiteraryDevicesDiagram());
     if (diagram.title === 'Home trade and foreign trade') card.appendChild(createTradeDiagram());
     if (diagram.title === 'The water cycle') card.appendChild(createWaterCycleDiagram());
     if (diagram.title.startsWith('Double-entry bookkeeping')) card.appendChild(createDoubleEntryDiagram());
