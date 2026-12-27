@@ -33,7 +33,7 @@ class FakeResponse:
 
 class FakeAsyncClient:
     def __init__(self, *, timeout):
-        assert timeout == 20.0
+        assert timeout == 45.0
         self.request = None
 
     async def __aenter__(self):
@@ -46,6 +46,7 @@ class FakeAsyncClient:
         self.request = {"url": url, "headers": headers, "json": json}
         assert headers == {"x-goog-api-key": "server-side-test-key"}
         assert json["contents"][0]["parts"][0]["text"] == "Explain photosynthesis."
+        assert json["generationConfig"]["maxOutputTokens"] == 4096
         prompt = json["systemInstruction"]["parts"][0]["text"]
         assert "learner" in prompt
         assert "NH₃(aq)" in prompt
@@ -114,6 +115,7 @@ class FakeAsyncClient:
         assert "ordinary Hausa writing generally does not mark tone" in prompt
         assert "comprehension questions in Hausa and English" in prompt
         assert "learner choice" in prompt
+        assert "Across all 22 Learning Hub subjects and language pathways" in prompt
         return FakeResponse()
 
 
@@ -124,6 +126,32 @@ def test_gemini_adapter_sends_prompt_and_returns_text(monkeypatch):
     answer = asyncio.run(_generate_gemini_answer("Explain photosynthesis.", settings))
 
     assert answer == "Photosynthesis uses sunlight. Plants make sugars."
+
+
+
+class TruncatedResponse(FakeResponse):
+    def json(self):
+        data = super().json()
+        data["candidates"][0]["finishReason"] = "MAX_TOKENS"
+        return data
+
+
+class TruncatedAsyncClient(FakeAsyncClient):
+    async def post(self, url, *, headers, json):
+        await super().post(url, headers=headers, json=json)
+        return TruncatedResponse()
+
+
+def test_gemini_adapter_discloses_max_token_truncation(monkeypatch):
+    monkeypatch.setattr("app.providers.httpx.AsyncClient", TruncatedAsyncClient)
+    settings = AISettings(provider="gemini", gemini_api_key="server-side-test-key")
+
+    answer = asyncio.run(_generate_gemini_answer("Explain photosynthesis.", settings))
+
+    assert answer.startswith("Photosynthesis uses sunlight. Plants make sugars.")
+    assert "may be incomplete" in answer
+    assert "Ask me to continue" in answer
+
 
 
 def test_gemini_adapter_rejects_missing_configuration():
