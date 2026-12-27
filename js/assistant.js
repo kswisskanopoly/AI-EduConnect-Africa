@@ -38,23 +38,32 @@
   }
 
   function appendInline(parent, source) {
-    const text = String(source || '').replace(/\\+([\\*_~#|\x60])/g, '$1');
-    const tokenPattern = /(\*\*|__)(.+?)\1|~~(.+?)~~|\*([^*\n]+)\*|_([^_\n]+)_|(\x60)(.+?)\6|\\\((.+?)\\\)|\\\[(.+?)\\\]|\$([^$\n]+)\$/g;
+    const text = String(source || '')
+      .replace(/&#91;|&lbrack;/gi, '[')
+      .replace(/&#93;|&rbrack;/gi, ']')
+      .replace(/\\+([\\*_~#|\x60])/g, '$1');
+    const tokenPattern = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(\*\*|__)(.+?)\3|~~(.+?)~~|\*([^*\n]+)\*|_([^_\n]+)_|(\x60)(.+?)\8|\\\((.+?)\\\)|\\\[(.+?)\\\]|\$([^$\n]+)\$/g;
     let last = 0;
     let match;
     while ((match = tokenPattern.exec(text)) !== null) {
       if (match.index > last) parent.appendChild(document.createTextNode(text.slice(last, match.index)));
       let node;
       let value;
-      if (match[2]) { node = document.createElement('strong'); value = match[2]; }
-      else if (match[3]) { node = document.createElement('del'); value = match[3]; }
-      else if (match[4] || match[5]) { node = document.createElement('em'); value = match[4] || match[5]; }
-      else if (match[7]) { node = document.createElement('code'); value = match[7]; }
+      if (match[1] && match[2]) {
+        node = document.createElement('a');
+        node.href = match[2];
+        node.target = '_blank';
+        node.rel = 'noopener noreferrer';
+        value = match[1];
+      } else if (match[4]) { node = document.createElement('strong'); value = match[4]; }
+      else if (match[5]) { node = document.createElement('del'); value = match[5]; }
+      else if (match[6] || match[7]) { node = document.createElement('em'); value = match[6] || match[7]; }
+      else if (match[9]) { node = document.createElement('code'); value = match[9]; }
       else {
         node = document.createElement('span');
         node.className = 'math-expression';
         node.setAttribute('aria-label', 'Mathematical expression');
-        value = formatMath(match[8] || match[9] || match[10] || '');
+        value = formatMath(match[10] || match[11] || match[12] || '');
       }
       node.textContent = value;
       parent.appendChild(node);
@@ -70,6 +79,7 @@
     let paragraph = [];
     let list = null;
     let codeBlock = null;
+    let orderedItemCount = 0;
 
     function flushParagraph() {
       if (!paragraph.length) return;
@@ -165,14 +175,17 @@
         if (!list || list.tagName.toLowerCase() !== (ordered ? 'ol' : 'ul')) {
           closeList();
           list = document.createElement(ordered ? 'ol' : 'ul');
+          if (ordered && orderedItemCount > 0) list.start = orderedItemCount + 1;
           container.appendChild(list);
         }
         const li = document.createElement('li');
         appendInline(li, item[2]);
         list.appendChild(li);
+        if (ordered) orderedItemCount += 1;
         continue;
       }
       closeList();
+      orderedItemCount = 0;
       paragraph.push(line);
     }
     flushTextBlocks();
