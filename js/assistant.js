@@ -37,22 +37,22 @@
       .replace(/[{}]/g, '');
   }
 
-  const APPROVED_EDUCATIONAL_HOSTS = [
-    'khanacademy.org',
-    'bbc.co.uk',
-    'bbc.com',
-    'phet.colorado.edu',
-    'duolingo.com',
-    'coursera.org',
-    'ck12.org',
-    'openstax.org',
-    'britannica.com',
-    'quizlet.com',
-    'nationalgeographic.com',
-    'education.gov.ng',
-    'waeconline.org.ng',
-    'neco.gov.ng'
-  ];
+  const APPROVED_EDUCATIONAL_HOSTS = {
+    'khanacademy.org': 'https://www.khanacademy.org/',
+    'bbc.co.uk': 'https://www.bbc.co.uk/bitesize',
+    'bbc.com': 'https://www.bbc.com/',
+    'phet.colorado.edu': 'https://phet.colorado.edu/',
+    'duolingo.com': 'https://www.duolingo.com/',
+    'coursera.org': 'https://www.coursera.org/',
+    'ck12.org': 'https://www.ck12.org/',
+    'openstax.org': 'https://openstax.org/',
+    'britannica.com': 'https://www.britannica.com/',
+    'quizlet.com': 'https://quizlet.com/',
+    'nationalgeographic.com': 'https://www.nationalgeographic.com/',
+    'education.gov.ng': 'https://education.gov.ng/',
+    'waeconline.org.ng': 'https://waeconline.org.ng/',
+    'neco.gov.ng': 'https://neco.gov.ng/'
+  };
 
   function getSafeExternalUrl(candidate) {
     try {
@@ -60,11 +60,10 @@
       if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
       if (parsed.username || parsed.password) return null;
       const hostname = parsed.hostname.toLowerCase();
-      const isApprovedHost = APPROVED_EDUCATIONAL_HOSTS.some(host =>
+      const approvedHost = Object.keys(APPROVED_EDUCATIONAL_HOSTS).find(host =>
         hostname === host || hostname.endsWith('.' + host)
       );
-      if (!isApprovedHost) return null;
-      return parsed.href;
+      return approvedHost ? APPROVED_EDUCATIONAL_HOSTS[approvedHost] : null;
     } catch (_) {
       return null;
     }
