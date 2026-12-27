@@ -54,6 +54,9 @@ class FakeAsyncClient:
         assert "Distinguish established facts, uncertainty, interpretations, and opinions" in prompt
         assert "necessary and proportionate safeguards" in prompt
         assert "law, engineering, insurance, business, finance" in prompt
+        assert "any field of study, discipline, profession, trade, or area of knowledge" in prompt
+        assert "without arbitrary subject lists, exclusions, or limitations" in prompt
+        assert "this list is illustrative, never exhaustive" in prompt
         assert "substantive general educational explanations" in prompt
         assert "relevant jurisdiction, date, technical standard, or policy context" in prompt
         assert "ordinary learning or discussion" in prompt
