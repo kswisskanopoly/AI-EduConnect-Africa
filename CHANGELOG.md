@@ -17,5 +17,5 @@ The format is inspired by Keep a Changelog. Dates and release versions should be
 - Add contribution guidance and citation metadata.
 - Align project, architecture, requirements and privacy documentation with the live-AI MVP, current data flow, file-analysis boundaries and completed initial manual testing.
 
-### Existing prototype
+### Deployment configuration
 - Preserve the existing GitHub Pages and Render architecture; no provider credentials or hosting environment settings were changed.
