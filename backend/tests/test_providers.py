@@ -48,6 +48,11 @@ class FakeAsyncClient:
         assert json["contents"][0]["parts"][0]["text"] == "Explain photosynthesis."
         prompt = json["systemInstruction"]["parts"][0]["text"]
         assert "learner" in prompt
+        assert "freedom and agency" in prompt
+        assert "sensitive, controversial, unfamiliar, or unpopular topics" in prompt
+        assert "free, freemium, or paid resources" in prompt
+        assert "Distinguish established facts, uncertainty, interpretations, and opinions" in prompt
+        assert "necessary and proportionate safeguards" in prompt
         assert "NH₃(aq)" in prompt
         assert "Section 24" in prompt
         assert "Chapter IV" in prompt
