@@ -56,6 +56,11 @@ class FakeAsyncClient:
         assert "Do not omit CRK" in prompt
         assert "Technical Drawing" in prompt
         assert "Hausa, French and Arabic" in prompt
+        assert "For Igbo language lessons" in prompt
+        assert "commonly taught 36-letter alphabet" in prompt
+        assert "Ị, Ọ, Ụ and Ṅ" in prompt
+        assert "Ndewo (hello)" in prompt
+        assert "tone marks may be omitted" in prompt
         assert "right-to-left" in prompt
         assert "28 basic letters in the conventional order" in prompt
         assert "ا د ذ ر ز و" in prompt
