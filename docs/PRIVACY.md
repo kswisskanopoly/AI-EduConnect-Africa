@@ -2,7 +2,7 @@
 
 **Status:** Project principles and future requirements; not a legal compliance certification or a substitute for a jurisdiction-specific privacy notice.
 
-## 1. Current prototype
+## 1. Current live MVP
 
 The public GitHub Pages website is connected to a FastAPI backend hosted on Render. When a learner submits a question, the browser sends it over HTTPS to the backend; the backend sends it to the AI provider selected in its private hosting configuration and returns the generated answer. The project does not currently implement learner accounts or a project database.
 
@@ -26,7 +26,7 @@ Before collecting any information, the project must:
 
 If children may use the service or participate in research, conduct a dedicated child-rights, safeguarding and privacy assessment. Define age-appropriate notices, parental/guardian involvement where required, assent/consent processes, moderation, escalation and human supervision before recruitment or deployment.
 
-Do not use the prototype for high-stakes educational decisions or unsupervised counselling.
+Do not use the service for high-stakes educational decisions or unsupervised counselling.
 
 ## 4. AI provider considerations
 
