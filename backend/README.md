@@ -16,7 +16,7 @@ This directory contains the FastAPI backend used by the AI EduConnect Africa web
 - Gemini and OpenAI provider adapters; automated tests use mocked responses and do not make paid API calls.
 - No user accounts, database, or learner records are included.
 
-The website chat client in `js/assistant.js` sends learner questions to `POST /api/v1/assistant/respond`. Learners can also attach one supported PDF or image to `POST /api/v1/assistant/respond-with-file`; this endpoint is Gemini-only, validates MIME type and file signatures, and does not persist uploads. The backend routes requests to the provider selected in its server-side environment. The website does not contain provider credentials.
+The website chat client in `js/assistant.js` sends learner questions to `POST /api/v1/assistant/respond`. Learners can also attach one supported PDF or image to `POST /api/v1/assistant/respond-with-file`; this endpoint is Gemini-only, validates MIME type and file signatures, uses framework-managed spooled temporary storage, and does not save uploads to persistent application storage. The backend routes requests to the provider selected in its server-side environment. The website does not contain provider credentials.
 
 ## Assistant request boundary
 
