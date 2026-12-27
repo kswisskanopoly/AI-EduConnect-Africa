@@ -57,6 +57,15 @@ class FakeAsyncClient:
         assert "Technical Drawing" in prompt
         assert "Hausa, French and Arabic" in prompt
         assert "right-to-left" in prompt
+        assert "28 basic letters in the conventional order" in prompt
+        assert "ا د ذ ر ز و" in prompt
+        assert "non-joining to a following letter on their left" in prompt
+        assert "بَ (fatḥah, short /a/)" in prompt
+        assert "بِ (kasrah, short /i/)" in prompt
+        assert "بُ (ḍammah, short /u/)" in prompt
+        assert "sukūn (ْ) as absence of a vowel" in prompt
+        assert "long-vowel spelling patterns" in prompt
+        assert "Hamza-bearing examples" in prompt
         assert "For beginner greeting and pronunciation lessons" in prompt
         assert "Salut (informal hi/bye)" in prompt
         assert "nasal vowel /ɔ̃/" in prompt
