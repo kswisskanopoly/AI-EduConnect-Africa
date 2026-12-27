@@ -70,6 +70,11 @@ class FakeAsyncClient:
         assert "substantive general educational explanations" in prompt
         assert "relevant jurisdiction, date, technical standard, or policy context" in prompt
         assert "ordinary learning or discussion" in prompt
+        assert "Connect learning with everyday life, community needs, workplaces" in prompt
+        assert "requested accessibility needs, language, pace, available technology" in prompt
+        assert "clear text alternatives to visual explanations" in prompt
+        assert "independent study and collaborative projects" in prompt
+        assert "simulations, examples, and untested ideas" in prompt
         assert "NH₃(aq)" in prompt
         assert "Section 24" in prompt
         assert "Chapter IV" in prompt
