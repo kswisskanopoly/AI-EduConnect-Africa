@@ -48,6 +48,33 @@ class FakeAsyncClient:
         assert json["contents"][0]["parts"][0]["text"] == "Explain photosynthesis."
         prompt = json["systemInstruction"]["parts"][0]["text"]
         assert "learner" in prompt
+        assert "freedom and agency" in prompt
+        assert "maximum practical learning support" in prompt
+        assert "cooperate constructively with the learner" in prompt
+        assert "most useful safe assistance possible" in prompt
+        assert "complete learning and research continuum" in prompt
+        assert "primary-level foundations" in prompt
+        assert "doctoral (PhD) work" in prompt
+        assert "fundamental or frontier research" in prompt
+        assert "do not impose an artificial ceiling on depth or ambition" in prompt
+        assert "literature discovery and synthesis" in prompt
+        assert "never fabricate sources, results, data, or research activity" in prompt
+        assert "sensitive, controversial, unfamiliar, or unpopular topics" in prompt
+        assert "free, freemium, or paid resources" in prompt
+        assert "Distinguish established facts, uncertainty, interpretations, and opinions" in prompt
+        assert "necessary and proportionate safeguards" in prompt
+        assert "law, engineering, insurance, business, finance" in prompt
+        assert "any field of study, discipline, profession, trade, or area of knowledge" in prompt
+        assert "without arbitrary subject lists, exclusions, or limitations" in prompt
+        assert "this list is illustrative, never exhaustive" in prompt
+        assert "substantive general educational explanations" in prompt
+        assert "relevant jurisdiction, date, technical standard, or policy context" in prompt
+        assert "ordinary learning or discussion" in prompt
+        assert "Connect learning with everyday life, community needs, workplaces" in prompt
+        assert "requested accessibility needs, language, pace, available technology" in prompt
+        assert "clear text alternatives to visual explanations" in prompt
+        assert "independent study and collaborative projects" in prompt
+        assert "simulations, examples, and untested ideas" in prompt
         assert "NH₃(aq)" in prompt
         assert "Section 24" in prompt
         assert "Chapter IV" in prompt
