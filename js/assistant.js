@@ -247,8 +247,48 @@
     { keys: ['plant cell','cell structure'], title: 'Main parts of a plant cell', subtitle: 'Structures that help a plant cell stay alive and function', note: 'This is a labelled parts guide, not a scale drawing. Plant cells also contain other structures.', steps: [['🧱','Cell wall','Provides support and protection'],['🫧','Cell membrane','Controls what enters and leaves'],['🟢','Chloroplasts','Contain chlorophyll for photosynthesis'],['💧','Large vacuole','Stores cell sap and helps maintain pressure'],['🔵','Nucleus','Contains genetic material and controls cell activities']] },
     { keys: ['human heart','heart structure'], title: 'How blood flows through the heart', subtitle: 'A simplified route through the four chambers', note: 'The right side sends blood to the lungs; the left side sends oxygen-rich blood to the body.', steps: [['🩸','Body → right atrium','Blood returning from the body'],['⬇️','Right ventricle','Pumps blood to the lungs'],['🫁','Lungs → left atrium','Blood receives oxygen'],['❤️','Left ventricle','Pumps blood around the body']] },
     { keys: ['triangle','geometry'], title: 'Triangle geometry', subtitle: 'A triangle has three sides, three vertices and three interior angles', note: 'The interior angles of every Euclidean triangle add up to 180 degrees.', steps: [['A','Vertex A','One corner of the triangle'],['B','Vertex B','Second corner of the triangle'],['C','Vertex C','Third corner of the triangle'],['∠A + ∠B + ∠C','Angle sum','The three interior angles total 180°']] },
+    { keys: ['orthographic projection','first angle projection','third angle projection'], title: 'Orthographic projection · first-angle example', subtitle: 'A stepped block shown in three aligned 2D views', note: 'This example uses first-angle projection: the top view is below the front view, and the right-side view is to the left. The block is 60 mm long, 40 mm high and 30 mm deep; the right-hand step is 20 mm high.', steps: [['1','Front view','A 60 mm × 40 mm stepped outline'],['2','Top view','A 60 mm × 30 mm rectangle with the step edge'],['3','Right-side view','A 30 mm × 20 mm rectangle, placed left of the front view']] },
     { keys: ['respiratory system','human breathing'], title: 'The respiratory system', subtitle: 'Air travels through passages to the lungs', note: 'Gas exchange occurs in tiny air sacs called alveoli.', steps: [['👃','Nose / mouth','Air enters the body'],['↘️','Trachea','Air passes down the windpipe'],['🌿','Bronchi','Air moves into each lung'],['🫁','Alveoli','Oxygen enters blood; carbon dioxide leaves']] }
   ];
+
+  function createOrthographicDiagram() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 760 620');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'First-angle orthographic projection of a stepped block: front view above, top view below, and right-side view to the left of the front view.');
+    svg.classList.add('orthographic-diagram');
+    const add = (tag, attrs, value) => {
+      const node = document.createElementNS(ns, tag);
+      Object.entries(attrs || {}).forEach(([key, val]) => node.setAttribute(key, val));
+      if (value) node.textContent = value;
+      svg.appendChild(node);
+      return node;
+    };
+    const text = (x, y, value, size = 16, weight = 650, anchor = 'middle') =>
+      add('text', { x, y, 'text-anchor': anchor, 'font-size': size, 'font-weight': weight, fill: '#153c5b' }, value);
+    add('rect', { x: 0, y: 0, width: 760, height: 620, rx: 16, fill: '#f7fafc' });
+    text(380, 34, 'FIRST-ANGLE PROJECTION', 19, 800);
+    text(150, 205, 'RIGHT-SIDE VIEW', 15, 750);
+    text(480, 82, 'FRONT VIEW', 15, 750);
+    text(480, 420, 'TOP VIEW', 15, 750);
+    // Right-side view: depth 30 mm × the 20 mm height of the low end.
+    add('rect', { x: 60, y: 230, width: 180, height: 120, fill: '#e8f2f8', stroke: '#183d59', 'stroke-width': 4 });
+    // Front elevation: 60 mm long × 40 mm high, with a 20 mm high step at the right.
+    add('path', { d: 'M300 350 L300 110 L540 110 L540 230 L660 230 L660 350 Z', fill: '#e8f2f8', stroke: '#183d59', 'stroke-width': 4, 'stroke-linejoin': 'round' });
+    // Plan: 60 mm × 30 mm; the line at 40 mm marks the change in height.
+    add('rect', { x: 300, y: 450, width: 360, height: 120, fill: '#e8f2f8', stroke: '#183d59', 'stroke-width': 4 });
+    add('line', { x1: 540, y1: 450, x2: 540, y2: 570, stroke: '#183d59', 'stroke-width': 3 });
+    // Light projection guides show alignment without confusing the visible outlines.
+    add('line', { x1: 300, y1: 360, x2: 300, y2: 440, stroke: '#8aa4b7', 'stroke-width': 1.8, 'stroke-dasharray': '6 6' });
+    add('line', { x1: 540, y1: 360, x2: 540, y2: 440, stroke: '#8aa4b7', 'stroke-width': 1.8, 'stroke-dasharray': '6 6' });
+    add('line', { x1: 250, y1: 230, x2: 290, y2: 230, stroke: '#8aa4b7', 'stroke-width': 1.8, 'stroke-dasharray': '5 5' });
+    text(480, 600, 'Front: 60 × 40 mm  |  Top: 60 × 30 mm  |  Right side: 30 × 20 mm', 14, 650);
+    text(150, 375, '30 × 20 mm', 13, 600);
+    text(480, 385, '60 × 40 mm', 13, 600);
+    text(480, 515, '60 × 30 mm', 13, 600);
+    return svg;
+  }
 
   function createWaterCycleDiagram() {
     const ns = 'http://www.w3.org/2000/svg';
@@ -306,7 +346,7 @@
     const subtitle = document.createElement('p');
     subtitle.textContent = diagram.subtitle;
     heading.append(eyebrow, title, subtitle);
-    if (diagram.title === 'The water cycle') card.appendChild(createWaterCycleDiagram());
+    card.appendChild(heading);\n    if (diagram.title === 'The water cycle') card.appendChild(createWaterCycleDiagram());\n    if (diagram.title.startsWith('Orthographic projection')) card.appendChild(createOrthographicDiagram());
     const flow = document.createElement('div');
     flow.className = 'diagram-flow';
     diagram.steps.forEach((step, index) => {
@@ -333,7 +373,7 @@
     const note = document.createElement('p');
     note.className = 'diagram-note';
     note.textContent = diagram.note;
-    card.append(heading, flow, note);
+    card.append(flow, note);
     container.appendChild(card);
   }
 

@@ -32,3 +32,8 @@
 /* Responsive labelled illustration for the water cycle. */
 .water-cycle-diagram{display:block;width:100%;height:auto;max-height:460px;margin:8px auto 14px;border:1px solid #d6e5ee;border-radius:14px;background:#f3f9fc}
 @media(max-width:600px){.water-cycle-diagram{min-width:0;max-height:none}}
+
+/* Orthographic projection illustration: responsive, labelled first-angle views. */
+.orthographic-diagram{display:block;width:100%;height:auto;max-height:620px;margin:8px auto 14px;border:1px solid #d6e5ee;border-radius:14px;background:#f7fafc}
+.orthographic-diagram text{font-family:Arial,Helvetica,sans-serif}
+@media(max-width:600px){.orthographic-diagram{min-width:0;max-height:none}}
