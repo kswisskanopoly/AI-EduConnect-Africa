@@ -16,22 +16,45 @@
   let selectedFile = null;
   const REQUEST_TIMEOUT_MS = 90000;
 
+  function formatMath(value) {
+    const sub = { '0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉','+':'₊','-':'₋','=':'₌','(':'₍',')':'₎','a':'ₐ','e':'ₑ','h':'ₕ','i':'ᵢ','j':'ⱼ','k':'ₖ','l':'ₗ','m':'ₘ','n':'ₙ','o':'ₒ','p':'ₚ','r':'ᵣ','s':'ₛ','t':'ₜ','u':'ᵤ','v':'ᵥ','x':'ₓ' };
+    const sup = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻','=':'⁼','(':'⁽',')':'⁾','n':'ⁿ','i':'ⁱ' };
+    const script = (text, map) => Array.from(text).map(char => map[char] || char).join('');
+    return String(value || '')
+      .replace(/\\\\(?:text|mathrm|mathbf)\\{([^{}]*)\\}/g, '$1')
+      .replace(/\\\\frac\\{([^{}]+)\\}\\{([^{}]+)\\}/g, '$1/$2')
+      .replace(/\\\\sqrt\\{([^{}]+)\\}/g, '√($1)')
+      .replace(/_\\{([^{}]+)\\}/g, (_, part) => script(part, sub))
+      .replace(/\\^\\{([^{}]+)\\}/g, (_, part) => script(part, sup))
+      .replace(/_([0-9a-z])/gi, (_, part) => script(part, sub))
+      .replace(/\\^([0-9+-])/g, (_, part) => script(part, sup))
+      .replace(/\\\\rightarrow|\\\\to/g, '→')
+      .replace(/\\\\left|\\\\right/g, '')
+      .replace(/\\\\times/g, '×').replace(/\\\\cdot/g, '·')
+      .replace(/\\\\leq/g, '≤').replace(/\\\\geq/g, '≥')
+      .replace(/\\\\approx/g, '≈').replace(/\\\\pi/g, 'π')
+      .replace(/\\\\degree/g, '°').replace(/\\\\,/g, ' ')
+      .replace(/[{}]/g, '');
+  }
+
   function appendInline(parent, source) {
-    const text = source.replace(/\\([\\\\*_~`#])/g, '$1');
-    const tokenPattern = /(\*\*|__)(.+?)\1|\*([^*\n]+)\*|_([^_\n]+)_|`([^`]+)`|(\\\(|\\\[)(.+?)(?:\\\)|\\\])/g;
+    const text = String(source || '').replace(/\\\\+([\\\\*_~`#|])/g, '$1');
+    const tokenPattern = /(\\*\\*|__)(.+?)\\1|~~(.+?)~~|\\*([^*\\n]+)\\*|_([^_\\n]+)_|`([^`]+)`|\\\\\\((.+?)\\\\\\)|\\\\\\[(.+?)\\\\\\]|\\$([^$\\n]+)\\$/g;
     let last = 0;
     let match;
     while ((match = tokenPattern.exec(text)) !== null) {
       if (match.index > last) parent.appendChild(document.createTextNode(text.slice(last, match.index)));
-      const value = match[2] || match[3] || match[4] || match[5] || match[7] || '';
       let node;
-      if (match[2]) node = document.createElement('strong');
-      else if (match[3] || match[4]) node = document.createElement('em');
-      else if (match[5]) node = document.createElement('code');
+      let value;
+      if (match[2]) { node = document.createElement('strong'); value = match[2]; }
+      else if (match[3]) { node = document.createElement('del'); value = match[3]; }
+      else if (match[4] || match[5]) { node = document.createElement('em'); value = match[4] || match[5]; }
+      else if (match[6]) { node = document.createElement('code'); value = match[6]; }
       else {
         node = document.createElement('span');
         node.className = 'math-expression';
         node.setAttribute('aria-label', 'Mathematical expression');
+        value = formatMath(match[7] || match[8] || match[9] || '');
       }
       node.textContent = value;
       parent.appendChild(node);
@@ -42,8 +65,8 @@
 
   function renderMarkdown(container, markdown) {
     container.replaceChildren();
-    const source = String(markdown || '').replace(/\\r\\n?/g, '\n');
-    const lines = source.split('\n');
+    const source = String(markdown || '').replace(/\\r\\n?/g, '\\n');
+    const lines = source.split('\\n');
     let paragraph = [];
     let list = null;
     let codeBlock = null;
@@ -57,27 +80,72 @@
     }
     function closeList() { list = null; }
     function flushTextBlocks() { flushParagraph(); closeList(); }
+    function splitTableRow(line) {
+      return line.trim().replace(/^\\|/, '').replace(/\\|$/, '').split('|').map(cell => cell.trim().replace(/\\\\\\|/g, '|'));
+    }
+    function isTableSeparator(line) {
+      return /^\\|?\\s*:?-{3,}:?\\s*(\\|\\s*:?-{3,}:?\\s*)+\\|?$/.test(line.trim());
+    }
+    function appendTable(start) {
+      flushTextBlocks();
+      const headerCells = splitTableRow(lines[start]);
+      const separatorCells = splitTableRow(lines[start + 1]);
+      const wrapper = document.createElement('div');
+      wrapper.className = 'markdown-table-wrap';
+      const table = document.createElement('table');
+      table.className = 'markdown-table';
+      const thead = document.createElement('thead');
+      const headRow = document.createElement('tr');
+      headerCells.forEach((cell, index) => {
+        const th = document.createElement('th');
+        const alignment = (separatorCells[index] || '').trim();
+        th.style.textAlign = alignment.startsWith(':') && alignment.endsWith(':') ? 'center' : alignment.endsWith(':') ? 'right' : 'left';
+        appendInline(th, cell);
+        headRow.appendChild(th);
+      });
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+      const tbody = document.createElement('tbody');
+      let cursor = start + 2;
+      while (cursor < lines.length && lines[cursor].trim() && lines[cursor].includes('|')) {
+        const cells = splitTableRow(lines[cursor]);
+        const row = document.createElement('tr');
+        headerCells.forEach((_, index) => {
+          const td = document.createElement('td');
+          appendInline(td, cells[index] || '');
+          row.appendChild(td);
+        });
+        tbody.appendChild(row);
+        cursor += 1;
+      }
+      table.appendChild(tbody);
+      wrapper.appendChild(table);
+      container.appendChild(wrapper);
+      return cursor - 1;
+    }
 
-    for (const rawLine of lines) {
+    for (let i = 0; i < lines.length; i += 1) {
+      const rawLine = lines[i];
       const line = rawLine.trim();
       if (line.startsWith('```')) {
         flushTextBlocks();
-        if (codeBlock) {
-          container.appendChild(codeBlock);
-          codeBlock = null;
-        } else {
+        if (codeBlock) { container.appendChild(codeBlock); codeBlock = null; }
+        else {
           codeBlock = document.createElement('pre');
           codeBlock.appendChild(document.createElement('code'));
         }
         continue;
       }
       if (codeBlock) {
-        codeBlock.firstChild.appendChild(document.createTextNode(rawLine + '\n'));
+        codeBlock.firstChild.appendChild(document.createTextNode(rawLine + '\\n'));
         continue;
       }
       if (!line) { flushTextBlocks(); continue; }
-
-      const heading = line.match(/^(#{1,6})\s+(.+)$/);
+      if (i + 1 < lines.length && line.includes('|') && isTableSeparator(lines[i + 1])) {
+        i = appendTable(i + 0);
+        continue;
+      }
+      const heading = line.match(/^(#{1,6})\\s+(.+)$/);
       if (heading) {
         flushTextBlocks();
         const h = document.createElement('h' + heading[1].length);
@@ -85,15 +153,15 @@
         container.appendChild(h);
         continue;
       }
-      if (/^(---+|\*\s*\*\s*\*|___+)$/.test(line)) {
+      if (/^(---+|\\*\\s*\\*\\s*\\*|___+)$/.test(line)) {
         flushTextBlocks();
         container.appendChild(document.createElement('hr'));
         continue;
       }
-      const item = line.match(/^([-*+]\s+|\d+[.)]\s+)(.+)$/);
+      const item = line.match(/^([-*+]\\s+|\\d+[.)]\\s+)(.+)$/);
       if (item) {
         flushParagraph();
-        const ordered = /^\d/.test(item[1]);
+        const ordered = /^\\d/.test(item[1]);
         if (!list || list.tagName.toLowerCase() !== (ordered ? 'ol' : 'ul')) {
           closeList();
           list = document.createElement(ordered ? 'ol' : 'ul');
@@ -110,7 +178,6 @@
     flushTextBlocks();
     if (codeBlock) container.appendChild(codeBlock);
   }
-
 
   const VISUAL_DIAGRAMS = [
     { keys: ['photosynthesis'], title: 'Photosynthesis', subtitle: 'How plants use light energy to make food', note: 'Simplified process diagram; the light-dependent and light-independent reactions involve additional steps.', steps: [['☀️','Sunlight','Energy from the Sun'],['💧','Water + carbon dioxide','Water enters roots; carbon dioxide enters leaves'],['🌿','Green leaf','Chlorophyll captures light energy'],['🍃','Glucose + oxygen','The plant makes glucose and releases oxygen']] },
@@ -264,7 +331,7 @@
     try {
       const answer = fileForRequest ? await requestFileAnswer(question, fileForRequest) : await requestAnswer(question);
       renderMarkdown(responseBubble, answer);
-      appendVisualAid(responseBubble, question + ' ' + answer);
+      appendVisualAid(responseBubble, question);
     } catch (error) {
       renderMarkdown(responseBubble, error.message || 'Unable to reach the learning assistant. Please try again.');
     } finally {
