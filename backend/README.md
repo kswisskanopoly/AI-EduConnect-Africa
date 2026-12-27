@@ -7,7 +7,7 @@ This directory contains the FastAPI backend used by the AI EduConnect Africa web
 - FastAPI application with a health endpoint (`GET /health`).
 - Assistant capability-status endpoint (`GET /api/v1/assistant/status`).
 - Validated assistant request boundary (`POST /api/v1/assistant/respond`).
-- Bounded PDF/image analysis endpoint (`POST /api/v1/assistant/respond-with-file`) for Gemini; supported files are PDF, JPG, PNG, and WEBP up to 3 MB, processed in memory without persistent storage.
+- Bounded PDF/image analysis endpoint (`POST /api/v1/assistant/respond-with-file`) for Gemini; supported files are PDF, JPG, PNG, and WEBP up to 3 MB, handled through FastAPI/Starlette's spooled temporary upload file, which may use temporary disk storage above the framework's memory threshold; the application does not save uploads to persistent application storage.
 - Environment-based provider selection for server-side Gemini and OpenAI integrations.
 - Strict CORS allowlist for the published GitHub Pages origin; additional origins must be explicitly configured.
 - HTTP request-body limit of 5 MiB, enforced before application parsing; file uploads are separately limited to 3 MiB.
