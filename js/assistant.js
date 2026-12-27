@@ -266,7 +266,49 @@
     { keys: ['bank reconciliation','bank reconciliation statement','reconcile bank statement'], title: 'Bank reconciliation · matching balances', subtitle: 'Explain and reconcile differences between the cash book and bank statement', note: 'First update the cash book for bank-originated items not yet recorded. Then reconcile timing differences such as unpresented cheques and deposits not yet credited. State whether the starting balance is favourable or an overdraft.', steps: [['1','Compare records','Compare the cash-book bank column with the statement.'],['2','Update cash book','Record charges, direct credits, standing orders and dishonoured cheques.'],['3','List timing items','Identify unpresented cheques and deposits in transit.'],['4','Prepare statement','Reconcile from a clearly stated favourable or overdraft balance.']] },
     { keys: ['income statement','statement of financial position','financial statements','profit and loss account','trading account'], title: 'Financial statements · profit and position', subtitle: 'Summarise business performance and financial position', note: 'The income statement covers a period; the statement of financial position is at a specific date. Profit is not the same as cash. Show workings for inventory, accruals, prepayments and depreciation when details are supplied.', steps: [['1','Classify items','Separate income, expenses, assets, liabilities and equity.'],['2','Calculate result','Prepare revenue and expense workings to find profit or loss.'],['3','Adjust carefully','Apply only supported adjustments such as closing inventory or accruals.'],['4','Show position','Present assets, liabilities and owner’s equity at the reporting date.']] },
     { keys: ['demand and supply','demand curve','supply curve','market equilibrium','law of demand','law of supply'], title: 'Demand and supply · market equilibrium', subtitle: 'The downward-sloping demand curve and upward-sloping supply curve meet at equilibrium', note: 'Above the equilibrium price, quantity supplied exceeds quantity demanded (surplus). Below it, quantity demanded exceeds quantity supplied (shortage). A change in the good’s own price causes movement along a curve; other factors can shift the whole curve.', steps: [['📉','Demand (D)','As price rises, quantity demanded usually falls.'],['📈','Supply (S)','As price rises, quantity supplied usually rises.'],['⚖️','Equilibrium (E)','Quantity demanded equals quantity supplied.']] },
+    { keys: ['home trade','domestic trade','internal trade','foreign trade','international trade','import trade','export trade','entrepot trade','entrepôt trade'], title: 'Home trade and foreign trade', subtitle: 'Trade is classified by whether buying and selling takes place within one country or across national borders', note: 'Home trade takes place within one country and commonly involves wholesalers and retailers. Foreign trade takes place between countries and includes imports, exports and entrepôt trade. The diagram shows the main classifications, not every possible trading channel.', steps: [['🏠','Home trade','Within one country: wholesale trade and retail trade.'],['🌍','Foreign trade','Between countries: import, export and entrepôt trade.'],['📦','Import','Goods or services enter a country from abroad.'],['🚢','Export / entrepôt','Exports go abroad; entrepôt goods are imported for re-export.']] },
   ];
+
+  function createTradeDiagram() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 820 520');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Trade classification diagram. Commerce includes trade and aids to trade. Trade divides into home trade, which includes wholesale and retail, and foreign trade, which includes import, export and entrepot trade.');
+    svg.classList.add('trade-classification-diagram');
+    const add = (tag, attrs, value) => {
+      const node = document.createElementNS(ns, tag);
+      Object.entries(attrs || {}).forEach(([key, val]) => node.setAttribute(key, val));
+      if (value) node.textContent = value;
+      svg.appendChild(node);
+      return node;
+    };
+    const label = (x, y, value, size = 17, fill = '#153c5b', weight = 700) =>
+      add('text', { x, y, 'text-anchor': 'middle', 'font-size': size, fill, 'font-weight': weight }, value);
+    const box = (x, y, w, h, title, detail, fill) => {
+      add('rect', { x, y, width: w, height: h, rx: 12, fill, stroke: '#9fb4c3', 'stroke-width': 2 });
+      label(x + w / 2, y + 30, title, 17, '#153c5b', 800);
+      if (detail) label(x + w / 2, y + 56, detail, 13, '#52677b', 600);
+    };
+    const link = (x1, y1, x2, y2) => add('path', { d: `M${x1} ${y1} V${(y1+y2)/2} H${x2} V${y2}`, fill: 'none', stroke: '#668397', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    add('rect', { x: 0, y: 0, width: 820, height: 520, rx: 18, fill: '#f7fafc' });
+    box(285, 18, 250, 66, 'COMMERCE', 'Trade + aids to trade', '#e5eef6');
+    box(35, 125, 300, 72, 'TRADE', 'Buying and selling', '#dcefe9');
+    box(485, 125, 300, 72, 'AIDS TO TRADE', 'Banking · transport · insurance · etc.', '#fff0d5');
+    link(410, 84, 185, 125); link(410, 84, 635, 125);
+    box(35, 250, 350, 82, 'HOME TRADE', 'Within one country', '#e5f1fb');
+    box(435, 250, 350, 82, 'FOREIGN TRADE', 'Between different countries', '#f0eafb');
+    link(185, 197, 210, 250); link(185, 197, 610, 250);
+    box(35, 385, 160, 75, 'WHOLESALE', 'Bulk → retailers', '#e8f5ee');
+    box(225, 385, 160, 75, 'RETAIL', 'To final consumers', '#e8f5ee');
+    box(435, 385, 105, 75, 'IMPORT', 'Into country', '#fcece7');
+    box(550, 385, 105, 75, 'EXPORT', 'Out of country', '#fcece7');
+    box(665, 385, 120, 75, 'ENTREPÔT', 'Import → re-export', '#fcece7');
+    link(210, 332, 115, 385); link(210, 332, 305, 385);
+    link(610, 332, 487, 385); link(610, 332, 602, 385); link(610, 332, 725, 385);
+    label(410, 495, 'Classify trade by the location of buyer and seller—not simply by currency.', 14, '#52677b', 600);
+    return svg;
+  }
 
   function createDoubleEntryDiagram() {
     const ns = 'http://www.w3.org/2000/svg';
@@ -492,6 +534,7 @@
     subtitle.textContent = diagram.subtitle;
     heading.append(eyebrow, title, subtitle);
     card.appendChild(heading);
+    if (diagram.title === 'Home trade and foreign trade') card.appendChild(createTradeDiagram());
     if (diagram.title === 'The water cycle') card.appendChild(createWaterCycleDiagram());
     if (diagram.title.startsWith('Double-entry bookkeeping')) card.appendChild(createDoubleEntryDiagram());
     if (diagram.title === 'The five principles of democracy') card.appendChild(createDemocracyDiagram());
