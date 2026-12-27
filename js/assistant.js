@@ -158,6 +158,7 @@
       const heading = line.match(/^(#{1,6})\s+(.+)$/);
       if (heading) {
         flushTextBlocks();
+        orderedItemCount = 0;
         const h = document.createElement('h' + heading[1].length);
         appendInline(h, heading[2]);
         container.appendChild(h);
@@ -165,6 +166,7 @@
       }
       if (/^(---+|\*\s*\*\s*\*|___+)$/.test(line)) {
         flushTextBlocks();
+        orderedItemCount = 0;
         container.appendChild(document.createElement('hr'));
         continue;
       }
