@@ -18,4 +18,4 @@ The format is inspired by Keep a Changelog. Dates and release versions should be
 - Align project, architecture, requirements and privacy documentation with the live-AI MVP, current data flow, file-analysis boundaries and completed initial manual testing.
 
 ### Existing prototype
-- The existing website and Learning Assistant remain unchanged by this documentation update.
+- Preserve the existing GitHub Pages and Render architecture; no provider credentials or hosting environment settings were changed.
