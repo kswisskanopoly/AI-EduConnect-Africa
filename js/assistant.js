@@ -249,8 +249,51 @@
     { keys: ['triangle','geometry'], title: 'Triangle geometry', subtitle: 'A triangle has three sides, three vertices and three interior angles', note: 'The interior angles of every Euclidean triangle add up to 180 degrees.', steps: [['A','Vertex A','One corner of the triangle'],['B','Vertex B','Second corner of the triangle'],['C','Vertex C','Third corner of the triangle'],['∠A + ∠B + ∠C','Angle sum','The three interior angles total 180°']] },
     { keys: ['orthographic projection','first angle projection','third angle projection'], title: 'Orthographic projection · first-angle example', subtitle: 'A stepped block shown in three aligned 2D views', note: 'This example uses first-angle projection: the top view is below the front view, and the right-side view is to the left. The block is 60 mm long, 40 mm high and 30 mm deep; the right-hand step is 20 mm high.', steps: [['1','Front view','A 60 mm × 40 mm stepped outline'],['2','Top view','A 60 mm × 30 mm rectangle with the step edge'],['3','Right-side view','A 30 mm × 20 mm rectangle, placed left of the front view']] },
     { keys: ['respiratory system','human breathing'], title: 'The respiratory system', subtitle: 'Air travels through passages to the lungs', note: 'Gas exchange occurs in tiny air sacs called alveoli.', steps: [['👃','Nose / mouth','Air enters the body'],['↘️','Trachea','Air passes down the windpipe'],['🌿','Bronchi','Air moves into each lung'],['🫁','Alveoli','Oxygen enters blood; carbon dioxide leaves']] },
+    { keys: ['principles of democracy','principles of democratic government','democracy principles','pillars of democracy'], title: 'The five principles of democracy', subtitle: 'Five connected principles help make government representative, lawful and accountable', note: 'Human rights and constitutional government support all five principles. Majority decisions must still respect the rights of minorities.', steps: [['🗳️','Citizen participation','People vote, speak, organise and take part in public decisions.'],['✓','Free and fair elections','Voters choose leaders in regular, competitive elections without intimidation.'],['⚖️','Rule of law','Everyone, including public officials, is subject to the law.'],['👥','Majority rule + minority rights','The majority decides many issues while basic minority rights remain protected.'],['🔎','Transparency + accountability','Government explains decisions, shares public information and answers for its actions.']] },
     { keys: ['demand and supply','demand curve','supply curve','market equilibrium','law of demand','law of supply'], title: 'Demand and supply · market equilibrium', subtitle: 'The downward-sloping demand curve and upward-sloping supply curve meet at equilibrium', note: 'Above the equilibrium price, quantity supplied exceeds quantity demanded (surplus). Below it, quantity demanded exceeds quantity supplied (shortage). A change in the good’s own price causes movement along a curve; other factors can shift the whole curve.', steps: [['📉','Demand (D)','As price rises, quantity demanded usually falls.'],['📈','Supply (S)','As price rises, quantity supplied usually rises.'],['⚖️','Equilibrium (E)','Quantity demanded equals quantity supplied.']] },
   ];
+
+  function createDemocracyDiagram() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 900 510');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Diagram of democracy: a democratic government supported by five pillars: citizen participation, free and fair elections, rule of law, majority rule with minority rights, and transparency and accountability. The foundation is the constitution and fundamental human rights.');
+    svg.classList.add('democracy-diagram');
+    const add = (tag, attrs, value) => {
+      const node = document.createElementNS(ns, tag);
+      Object.entries(attrs || {}).forEach(([key, val]) => node.setAttribute(key, val));
+      if (value) node.textContent = value;
+      svg.appendChild(node);
+      return node;
+    };
+    const label = (x, y, value, size = 17, fill = '#153c5b', weight = 700) =>
+      add('text', { x, y, 'text-anchor': 'middle', 'font-size': size, fill, 'font-weight': weight }, value);
+    add('rect', { x: 0, y: 0, width: 900, height: 510, rx: 18, fill: '#f7fafc' });
+    add('rect', { x: 105, y: 35, width: 690, height: 75, rx: 13, fill: '#153c5b' });
+    label(450, 66, 'DEMOCRATIC GOVERNMENT', 25, '#ffffff', 800);
+    label(450, 91, 'Power belongs to the people', 16, '#e5f1f8', 600);
+    const pillars = [
+      { x: 115, title: ['Citizen', 'participation'], detail: 'People take part', color: '#e6f3fb' },
+      { x: 250, title: ['Free and fair', 'elections'], detail: 'Choose leaders', color: '#e8f5ee' },
+      { x: 385, title: ['Rule of', 'law'], detail: 'Law applies to all', color: '#fff2d8' },
+      { x: 520, title: ['Majority rule', '+ minority rights'], detail: 'Rights are protected', color: '#f0eafb' },
+      { x: 655, title: ['Transparency', '+ accountability'], detail: 'Leaders answer', color: '#fbece8' }
+    ];
+    pillars.forEach((pillar, index) => {
+      add('rect', { x: pillar.x, y: 145, width: 120, height: 220, rx: 9, fill: pillar.color, stroke: '#b8cbd8', 'stroke-width': 2 });
+      add('rect', { x: pillar.x - 5, y: 135, width: 130, height: 18, rx: 5, fill: '#168477' });
+      label(pillar.x + 60, 205, pillar.title[0], 15);
+      label(pillar.x + 60, 228, pillar.title[1], 15);
+      label(pillar.x + 60, 280, pillar.detail, 12, '#52677b', 600);
+      label(pillar.x + 60, 330, String(index + 1), 18, '#168477', 800);
+    });
+    add('rect', { x: 95, y: 375, width: 710, height: 85, rx: 12, fill: '#fcefc9', stroke: '#e2c879', 'stroke-width': 2 });
+    label(450, 408, 'SUPPORTING FOUNDATION', 18, '#6c5011', 800);
+    label(450, 435, 'Constitution  •  Fundamental human rights  •  Independent institutions', 15, '#5d4b22', 650);
+    label(450, 488, 'All five principles work together; none alone makes a democracy complete.', 14, '#52677b', 600);
+    return svg;
+  }
 
   function createDemandSupplyDiagram() {
     const ns = 'http://www.w3.org/2000/svg';
@@ -390,6 +433,7 @@
     heading.append(eyebrow, title, subtitle);
     card.appendChild(heading);
     if (diagram.title === 'The water cycle') card.appendChild(createWaterCycleDiagram());
+    if (diagram.title === 'The five principles of democracy') card.appendChild(createDemocracyDiagram());
     if (diagram.title.startsWith('Orthographic projection')) card.appendChild(createOrthographicDiagram());
     if (diagram.title.startsWith('Demand and supply')) card.appendChild(createDemandSupplyDiagram());
     const flow = document.createElement('div');
