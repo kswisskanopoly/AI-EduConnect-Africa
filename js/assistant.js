@@ -315,7 +315,45 @@
     return svg;
   }
 
-  function createGoodSamaritanDiagram() {\n    const ns = 'http://www.w3.org/2000/svg';\n    const svg = document.createElementNS(ns, 'svg');\n    svg.setAttribute('viewBox', '0 0 900 430');\n    svg.setAttribute('role', 'img');\n    svg.setAttribute('aria-label', 'Good Samaritan parable diagram: on the road from Jerusalem to Jericho, a traveller is attacked and left injured. A priest and a Levite pass by. A Samaritan stops, treats the wounds, takes the traveller to an inn and pays for continued care. Jesus teaches, Go and do likewise.');\n    svg.classList.add('good-samaritan-diagram');\n    const add = (tag, attrs, value) => {\n      const node = document.createElementNS(ns, tag);\n      Object.entries(attrs || {}).forEach(([key, val]) => node.setAttribute(key, val));\n      if (value !== undefined) node.textContent = value;\n      svg.appendChild(node);\n      return node;\n    };\n    const label = (x, y, value, size = 16, fill = '#153c5b', weight = 700) => add('text', { x, y, 'text-anchor': 'middle', 'font-size': size, fill, 'font-weight': weight }, value);\n    const box = (x, y, w, h, title, detail, fill) => {\n      add('rect', { x, y, width: w, height: h, rx: 13, fill, stroke: '#9fb4c3', 'stroke-width': 2 });\n      label(x + w / 2, y + 29, title, 16, '#153c5b', 800);\n      label(x + w / 2, y + 54, detail, 12.5, '#52677b', 600);\n    };\n    add('rect', { x: 0, y: 0, width: 900, height: 430, rx: 16, fill: '#f7fafc' });\n    box(30, 28, 190, 72, 'JERUSALEM', 'Journey begins', '#e7f1fa');\n    box(680, 28, 190, 72, 'JERICHO', 'Destination', '#e7f1fa');\n    add('path', { d: 'M220 64 C340 30 540 100 680 64', fill: 'none', stroke: '#c49a62', 'stroke-width': 15, 'stroke-linecap': 'round' });\n    label(450, 35, 'ROAD FROM JERUSALEM TO JERICHO', 13, '#79552e', 800);\n    box(28, 145, 190, 86, 'INJURED TRAVELLER', 'Robbed and left badly hurt', '#fde9e7');\n    box(250, 145, 185, 86, 'PRIEST', 'Sees him · passes by', '#fff2d8');\n    box(465, 145, 185, 86, 'LEVITE', 'Sees him · passes by', '#fff2d8');\n    box(680, 145, 190, 86, 'SAMARITAN', 'Sees him · feels compassion', '#e4f4eb');\n    add('path', { d: 'M218 188 L245 188 M435 188 L460 188 M650 188 L675 188', fill: 'none', stroke: '#7892a5', 'stroke-width': 2.5, 'stroke-linecap': 'round' });\n    add('path', { d: 'M665 180 L677 188 L665 196', fill: 'none', stroke: '#7892a5', 'stroke-width': 2.5 });\n    box(115, 280, 300, 78, 'PRACTICAL HELP', 'Bandages · oil and wine · own transport', '#e7f1fa');\n    box(485, 280, 300, 78, 'CONTINUED CARE', 'Takes him to an inn · pays · promises more', '#e4f4eb');\n    add('path', { d: 'M775 232 L775 260 L635 260 L635 275 M775 260 L265 260 L265 275', fill: 'none', stroke: '#168477', 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });\n    label(450, 398, 'JESUS’ INSTRUCTION: “GO AND DO LIKEWISE” · SHOW MERCY THROUGH ACTION', 16, '#153c5b', 800);\n    return svg;\n  }\n\n  function createTradeDiagram() {
+  function createGoodSamaritanDiagram() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 900 430');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Good Samaritan parable diagram: on the road from Jerusalem to Jericho, a traveller is attacked and left injured. A priest and a Levite pass by. A Samaritan stops, treats the wounds, takes the traveller to an inn and pays for continued care. Jesus teaches, Go and do likewise.');
+    svg.classList.add('good-samaritan-diagram');
+    const add = (tag, attrs, value) => {
+      const node = document.createElementNS(ns, tag);
+      Object.entries(attrs || {}).forEach(([key, val]) => node.setAttribute(key, val));
+      if (value !== undefined) node.textContent = value;
+      svg.appendChild(node);
+      return node;
+    };
+    const label = (x, y, value, size = 16, fill = '#153c5b', weight = 700) => add('text', { x, y, 'text-anchor': 'middle', 'font-size': size, fill, 'font-weight': weight }, value);
+    const box = (x, y, w, h, title, detail, fill) => {
+      add('rect', { x, y, width: w, height: h, rx: 13, fill, stroke: '#9fb4c3', 'stroke-width': 2 });
+      label(x + w / 2, y + 29, title, 16, '#153c5b', 800);
+      label(x + w / 2, y + 54, detail, 12.5, '#52677b', 600);
+    };
+    add('rect', { x: 0, y: 0, width: 900, height: 430, rx: 16, fill: '#f7fafc' });
+    box(30, 28, 190, 72, 'JERUSALEM', 'Journey begins', '#e7f1fa');
+    box(680, 28, 190, 72, 'JERICHO', 'Destination', '#e7f1fa');
+    add('path', { d: 'M220 64 C340 30 540 100 680 64', fill: 'none', stroke: '#c49a62', 'stroke-width': 15, 'stroke-linecap': 'round' });
+    label(450, 35, 'ROAD FROM JERUSALEM TO JERICHO', 13, '#79552e', 800);
+    box(28, 145, 190, 86, 'INJURED TRAVELLER', 'Robbed and left badly hurt', '#fde9e7');
+    box(250, 145, 185, 86, 'PRIEST', 'Sees him · passes by', '#fff2d8');
+    box(465, 145, 185, 86, 'LEVITE', 'Sees him · passes by', '#fff2d8');
+    box(680, 145, 190, 86, 'SAMARITAN', 'Sees him · feels compassion', '#e4f4eb');
+    add('path', { d: 'M218 188 L245 188 M435 188 L460 188 M650 188 L675 188', fill: 'none', stroke: '#7892a5', 'stroke-width': 2.5, 'stroke-linecap': 'round' });
+    add('path', { d: 'M665 180 L677 188 L665 196', fill: 'none', stroke: '#7892a5', 'stroke-width': 2.5 });
+    box(115, 280, 300, 78, 'PRACTICAL HELP', 'Bandages · oil and wine · own transport', '#e7f1fa');
+    box(485, 280, 300, 78, 'CONTINUED CARE', 'Takes him to an inn · pays · promises more', '#e4f4eb');
+    add('path', { d: 'M775 232 L775 260 L635 260 L635 275 M775 260 L265 260 L265 275', fill: 'none', stroke: '#168477', 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    label(450, 398, 'JESUS’ INSTRUCTION: “GO AND DO LIKEWISE” · SHOW MERCY THROUGH ACTION', 16, '#153c5b', 800);
+    return svg;
+  }
+
+  function createTradeDiagram() {
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
     svg.setAttribute('viewBox', '0 0 820 520');
@@ -580,7 +618,8 @@
     subtitle.textContent = diagram.subtitle;
     heading.append(eyebrow, title, subtitle);
     card.appendChild(heading);
-    if (diagram.title === 'The Good Samaritan · showing mercy in action') card.appendChild(createGoodSamaritanDiagram());\n    if (diagram.title === 'Literary devices and their effects') card.appendChild(createLiteraryDevicesDiagram());
+    if (diagram.title === 'The Good Samaritan · showing mercy in action') card.appendChild(createGoodSamaritanDiagram());
+    if (diagram.title === 'Literary devices and their effects') card.appendChild(createLiteraryDevicesDiagram());
     if (diagram.title === 'Home trade and foreign trade') card.appendChild(createTradeDiagram());
     if (diagram.title === 'The water cycle') card.appendChild(createWaterCycleDiagram());
     if (diagram.title.startsWith('Double-entry bookkeeping')) card.appendChild(createDoubleEntryDiagram());
