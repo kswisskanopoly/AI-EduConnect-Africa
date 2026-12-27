@@ -236,6 +236,7 @@
     { keys: ['parable of the good samaritan','good samaritan','luke 10:25','luke 10:37'], title: 'The Good Samaritan · showing mercy in action', subtitle: 'Luke 10:25–37 · from seeing a person in need to giving practical care', note: 'The parable does not explain why the priest or Levite passed by. Any suggested reason, such as fear or ritual concerns, is an interpretation rather than a stated fact.', steps: [['📍','Jerusalem → Jericho','A traveller is attacked and left badly injured beside the road.'],['🚶','Priest passes by','He sees the injured traveller but goes past on the other side.'],['🚶','Levite passes by','He also sees the traveller and passes on the other side.'],['❤️','Samaritan shows compassion','He stops, treats the wounds, places the man on his animal and takes him to an inn.'],['🏠','Care is continued','He pays the innkeeper and promises to cover further costs.'],['🤝','Jesus’ lesson','The true neighbour is the one who shows mercy: “Go and do likewise.”']] },
     { keys: ['acids, bases and salts','acids bases and salts','acid base','acids and bases','neutralisation','neutralization','ph scale'], title: 'The pH scale and neutralisation', subtitle: 'Acids and bases can react to form salt and water', note: 'At about 25°C, pH below 7 is acidic, pH 7 is neutral and pH above 7 is alkaline. Never taste or touch laboratory chemicals.', steps: [['🍋','Acid','pH below 7; turns blue litmus red'],['🧪','Base / alkali','A base accepts H⁺ or produces OH⁻ in water'],['⚖️','Neutralisation','An acid reacts with a base'],['💧','Salt + water','Typical products of acid–base neutralisation']] },
 
+    { keys: ['hausa grammar','hausa language','hausa sentence','hausa comprehension','karatun hausa','harshe'], title: 'Hausa sentence structure: subject, action and object', subtitle: 'A beginner example using the present/continuous form', note: 'Hausa subject-aspect forms vary by person and tense. This diagram illustrates one common beginner pattern, not every Hausa sentence structure.', steps: [['👤','Tana','She is · subject + aspect'],['🏃','shan','Drinking · verb phrase'],['💧','ruwa','Water · object']] },
     { keys: ['salah','as-salah','five daily prayers','daily prayers','rak\'ah','rakah','wudhu','wudu','prayer in islam'], title: 'Salah: one rak\'ah and completion of prayer', subtitle: 'The opening Takbir, prayer postures, and the final sitting and Taslim', note: 'This diagram separates the stages of one rak\'ah from the final Tashahhud and Taslim of the complete prayer. Some details of practice differ among Islamic schools of jurisprudence.', steps: [['☝️','Opening Takbir','Begin the prayer by saying Allahu Akbar'],['🧍','Qiyam','Stand and recite the Qur\'an'],['🙇','Ruku','Bow and glorify Allah'],['🧍','I\'tidal','Stand upright after bowing'],['🤲','First Sujud','Prostrate'],['🧎','Jalsah','Sit between the two prostrations'],['🤲','Second Sujud','Prostrate again; one rak\'ah is completed'],['📿','Continue prayer','Repeat the required units; sit for Tashahhud as appropriate'],['🕊️','Final Tashahhud & Taslim','At the end, sit for Tashahhud and conclude with Taslim']] },
     { keys: ['photosynthesis'], title: 'Photosynthesis', subtitle: 'How plants use light energy to make food', note: 'Simplified process diagram; the light-dependent and light-independent reactions involve additional steps.', steps: [['☀️','Sunlight','Energy from the Sun'],['💧','Water + carbon dioxide','Water enters roots; carbon dioxide enters leaves'],['🌿','Green leaf','Chlorophyll captures light energy'],['🍃','Glucose + oxygen','The plant makes glucose and releases oxygen']] },
     { keys: ['water cycle','hydrologic cycle'], title: 'The water cycle', subtitle: 'Water moves continuously through the environment', note: 'The cycle is continuous; water can move through several pathways.', steps: [['☀️','Sun heats water','Energy causes evaporation'],['☁️','Condensation','Water vapour cools into tiny droplets'],['🌧️','Precipitation','Water falls as rain, snow or hail'],['🌊','Collection','Water gathers in rivers, lakes and oceans']] },
@@ -608,6 +609,42 @@
     return svg;
   }
 
+  function createHausaSentenceDiagram() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 760 300');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Hausa sentence diagram: Tana shan ruwa means She is drinking water. Tana is subject plus aspect, shan is the verb phrase drinking, and ruwa is the object water.');
+    svg.classList.add('hausa-sentence-diagram');
+    const add = (tag, attrs, value) => {
+      const node = document.createElementNS(ns, tag);
+      Object.entries(attrs || {}).forEach(([key, val]) => node.setAttribute(key, val));
+      if (value) node.textContent = value;
+      svg.appendChild(node);
+      return node;
+    };
+    const label = (x, y, value, size = 19, fill = '#153c5b', weight = 700) =>
+      add('text', { x, y, 'text-anchor': 'middle', 'font-size': size, fill, 'font-weight': weight }, value);
+    add('rect', { x: 0, y: 0, width: 760, height: 300, rx: 16, fill: '#f4f8fb' });
+    label(380, 42, 'HAUSA SENTENCE', 20);
+    label(380, 83, 'Tana shan ruwa.', 27, '#153c5b', 800);
+    const parts = [
+      { x: 35, title: 'Tana', role: 'SUBJECT + ASPECT', meaning: 'She is', fill: '#e3f1fb', stroke: '#3984b8' },
+      { x: 270, title: 'shan', role: 'VERB PHRASE', meaning: 'drinking', fill: '#fff0d9', stroke: '#c88928' },
+      { x: 505, title: 'ruwa', role: 'OBJECT', meaning: 'water', fill: '#e6f4e9', stroke: '#4d9660' }
+    ];
+    parts.forEach((part) => {
+      add('rect', { x: part.x, y: 120, width: 220, height: 125, rx: 12, fill: part.fill, stroke: part.stroke, 'stroke-width': 2 });
+      label(part.x + 110, 157, part.title, 25, '#153c5b', 800);
+      label(part.x + 110, 190, part.role, 13, part.stroke, 800);
+      label(part.x + 110, 220, part.meaning, 17, '#52677b', 600);
+    });
+    label(260, 184, '+', 25, '#52677b', 700);
+    label(495, 184, '+', 25, '#52677b', 700);
+    label(380, 278, 'Meaning: She is drinking water.', 16, '#52677b', 650);
+    return svg;
+  }
+
   function createWaterCycleDiagram() {
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
@@ -669,6 +706,7 @@
     if (diagram.title.startsWith('Salah:')) card.appendChild(createSalahDiagram());
     if (diagram.title === 'Literary devices and their effects') card.appendChild(createLiteraryDevicesDiagram());
     if (diagram.title === 'Home trade and foreign trade') card.appendChild(createTradeDiagram());
+    if (diagram.title.startsWith('Hausa sentence structure:')) card.appendChild(createHausaSentenceDiagram());
     if (diagram.title === 'The water cycle') card.appendChild(createWaterCycleDiagram());
     if (diagram.title.startsWith('Double-entry bookkeeping')) card.appendChild(createDoubleEntryDiagram());
     if (diagram.title === 'The five principles of democracy') card.appendChild(createDemocracyDiagram());
