@@ -1,6 +1,6 @@
 # Project Charter: AI EduConnect Africa
 
-**Project status:** Early-stage prototype and research planning  
+**Project status:** Live-AI MVP with initial manual functional testing completed; ongoing quality assurance and evaluation  
 **Project motto:** Empowering African Learners Through AI  
 **Repository:** https://github.com/kswisskanopoly/AI-EduConnect-Africa
 
@@ -28,17 +28,18 @@ This charter defines the current scope, intended beneficiaries, governance princ
 ## 4. Scope
 
 ### Current scope
-- Static public website.
-- Browser-based demonstration assistant with prepared responses.
-- Introductory learning pathways.
-- Project and security documentation.
+- Public GitHub Pages website and Learning Hub.
+- Browser-based Learning Assistant connected to a separately hosted FastAPI backend and server-configured AI provider.
+- A Learning Hub catalogue of 22 priority subjects and language pathways, with selected topic-specific visual learning aids.
+- Supported PDF/image upload analysis and browser speech playback, subject to device and provider support.
+- Project, privacy, research and security documentation.
 
 ### Proposed future scope
-- Stakeholder-informed learning content.
-- Carefully evaluated AI service integration.
-- Secure backend and controlled data flows, if justified.
-- Accessibility and multilingual improvements.
-- Formal evaluation and research dissemination.
+- Curated, independently reviewed learning resources and curriculum mapping.
+- Broader language coverage and validated multilingual learning pathways.
+- Further accessibility, low-bandwidth and mobile improvements.
+- Continued security, reliability and safeguarding evaluation.
+- Formal educational evaluation and research dissemination.
 
 ### Out of scope until separately approved
 - High-stakes grading, admissions or learner profiling.
@@ -61,7 +62,7 @@ Project changes should be reviewed, traceable and documented. Research involving
 
 ## 8. Assumptions and constraints
 
-The current project is a small static prototype. There is no production backend, live model connection, authentication or project database. Available resources, stakeholder access, local connectivity, language needs and applicable legal requirements require further assessment.
+The current project uses a static GitHub Pages frontend and a separate Render-hosted FastAPI backend connected to a server-configured AI provider. There are no learner accounts or project database. Provider-side processing and retention are governed by the provider's terms. Available resources, stakeholder access, local connectivity, language needs and applicable legal requirements require further assessment.
 
 ## 9. Change control
 
