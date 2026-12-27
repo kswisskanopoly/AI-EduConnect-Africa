@@ -58,6 +58,19 @@ class FakeAsyncClient:
         assert "Hausa, French and Arabic" in prompt
         assert "right-to-left" in prompt
         assert "standard Markdown" in prompt
+                assert "For General Mathematics" in prompt
+                assert "For Further Mathematics" in prompt
+                assert "For Biology" in prompt
+                assert "For Physics" in prompt
+                assert "For Agricultural Science" in prompt
+                assert "For Geography" in prompt
+                assert "For Commerce" in prompt
+                assert "For English Language" in prompt
+                assert "For Literature-in-English" in prompt
+                assert "For CRK" in prompt
+                assert "For IRS/IRK" in prompt
+                assert "For Hausa, French and Arabic" in prompt
+                assert "learner choice" in prompt
         return FakeResponse()
 
 
