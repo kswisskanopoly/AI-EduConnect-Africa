@@ -1,7 +1,7 @@
 # System Architecture
 
 **Current state:** Static website connected to a separate FastAPI assistant backend  
-**Status:** Live-AI integration implemented; Phase 3 learner testing and quality assurance is the next milestone
+**Status:** Live-AI integration implemented; initial manual MVP functional testing completed and documented. Ongoing work covers subject quality, accessibility, security and broader evaluation.
 
 ## 1. Current architecture
 
@@ -41,7 +41,7 @@ The browser does not contain the provider API key. The backend reads credentials
 3. FastAPI validates the request and applies the configured request protections.
 4. The backend dispatches the question to the explicitly selected and configured provider.
 5. The backend returns an answer or a safe error response.
-6. The browser displays the answer as text in the chat interface.
+6. The browser renders the generated answer with a safe DOM-based Markdown renderer and adds a topic-matched visual aid when a supported topic is detected.
 
 The API endpoint is `POST /api/v1/assistant/respond`. The question is limited to 1,000 characters by the backend request model; the current browser input also has a 500-character limit.
 
@@ -51,10 +51,11 @@ The backend currently includes:
 - FastAPI health and assistant endpoints.
 - Gemini and OpenAI provider adapters selected through server-side settings.
 - Learner-oriented instructions for clear, age-aware educational explanations.
-- Request validation and a 16 KiB HTTP body limit.
+- Request validation and a 5 MiB HTTP body limit; file uploads are separately limited to 3 MiB.
 - Configurable CORS origins.
 - Privacy-conscious application logs that avoid recording learner question bodies.
 - Defensive API response headers and safe provider error handling.
+- In-memory file analysis for supported PDF, JPEG, PNG and WEBP uploads, with file-signature checks and no application-level persistent upload storage.
 - Optional Redis-backed rate limiting, disabled unless deliberately configured.
 
 These controls are implementation features, not proof of a completed security audit or a guarantee against abuse.
@@ -74,14 +75,11 @@ The backend includes educational instructions that encourage clear explanations,
 
 Before research or testing involving minors, establish the required ethics review, informed consent/assent, safeguarding arrangements and data-protection plan.
 
-## 6. Phase 3 quality assurance
+## 6. MVP validation and ongoing quality assurance
 
-The next milestone is structured testing across:
-- Subjects: Mathematics, English, Biology, Chemistry, Physics, Business Studies and Civic Education.
-- Learner levels: secondary, polytechnic and university.
-- Quality dimensions: factual accuracy, clarity, age-appropriateness, safety, bias, usability, accessibility, mobile behaviour and low-bandwidth performance.
+Initial manual MVP functional testing has been completed and consolidated into team testing reports. The Learning Hub currently lists 22 priority subjects and language pathways: General Mathematics, Biology, Chemistry, Physics, Agricultural Science, Further Mathematics, Geography, Technical Drawing, Economics, Government, Financial Accounting, Commerce, Civic Education, English Language, Literature-in-English, Christian Religious Knowledge (CRK), Islamic Religious Studies (IRS/IRK), Hausa, French, Arabic, Igbo and Yoruba.
 
-Record test prompts, expected outcomes, observed results, defects and fixes. A successful integration test does not establish broad educational effectiveness or production readiness.
+The existing reports document selected test scenarios; they should not be interpreted as proof that every topic, curriculum outcome, learner level or language variety has been independently validated. Continue QA across factual accuracy, curriculum alignment, clarity, age-appropriateness, safety, bias, accessibility, mobile behaviour, low-bandwidth performance and provider reliability. A successful deployment or integration test does not establish educational effectiveness or production readiness.
 
 ## 7. Deployment
 
