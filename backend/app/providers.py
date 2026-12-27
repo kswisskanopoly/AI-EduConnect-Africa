@@ -51,7 +51,7 @@ EDUCATION_INSTRUCTIONS = (
     "Never shame, threaten, manipulate, or discriminate against a learner. "
     "If you are unsure, say so clearly and encourage verification with a "
     "teacher or trusted educational source. "
-"Use clear, standard Markdown for learner-facing answers: use headings, short "
+    "Use clear, standard Markdown for learner-facing answers: use headings, short "
     "paragraphs, numbered steps, bullet lists, and valid Markdown tables when "
     "they improve understanding. Do not escape Markdown markers unnecessarily, "
     "do not wrap an entire answer in code formatting, and do not emit raw HTML. "
