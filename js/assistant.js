@@ -236,6 +236,7 @@
     { keys: ['parable of the good samaritan','good samaritan','luke 10:25','luke 10:37'], title: 'The Good Samaritan · showing mercy in action', subtitle: 'Luke 10:25–37 · from seeing a person in need to giving practical care', note: 'The parable does not explain why the priest or Levite passed by. Any suggested reason, such as fear or ritual concerns, is an interpretation rather than a stated fact.', steps: [['📍','Jerusalem → Jericho','A traveller is attacked and left badly injured beside the road.'],['🚶','Priest passes by','He sees the injured traveller but goes past on the other side.'],['🚶','Levite passes by','He also sees the traveller and passes on the other side.'],['❤️','Samaritan shows compassion','He stops, treats the wounds, places the man on his animal and takes him to an inn.'],['🏠','Care is continued','He pays the innkeeper and promises to cover further costs.'],['🤝','Jesus’ lesson','The true neighbour is the one who shows mercy: “Go and do likewise.”']] },
     { keys: ['acids, bases and salts','acids bases and salts','acid base','acids and bases','neutralisation','neutralization','ph scale'], title: 'The pH scale and neutralisation', subtitle: 'Acids and bases can react to form salt and water', note: 'At about 25°C, pH below 7 is acidic, pH 7 is neutral and pH above 7 is alkaline. Never taste or touch laboratory chemicals.', steps: [['🍋','Acid','pH below 7; turns blue litmus red'],['🧪','Base / alkali','A base accepts H⁺ or produces OH⁻ in water'],['⚖️','Neutralisation','An acid reacts with a base'],['💧','Salt + water','Typical products of acid–base neutralisation']] },
 
+    { keys: ['french greetings','basic french greetings','bonjour','bonsoir','comment allez-vous','comment allez vous','salut','french pronunciation'], title: 'French greetings: choose the right expression', subtitle: 'Daytime and evening greetings, with polite and informal ways to continue the conversation', note: 'Bonjour and bonsoir work in both polite and familiar situations. Salut is informal. The time boundary is contextual; use bonsoir when greeting someone in the evening.', steps: [['☀️','Daytime','Start with Bonjour.'],['🌙','Evening','Start with Bonsoir.'],['🤝','Polite / unfamiliar','Use Comment allez-vous ?'],['😊','Friend / familiar','Use Salut ! or Ça va ?'],['👋','Leaving','Use Au revoir.']] },
     { keys: ['hausa grammar','hausa language','hausa sentence','hausa comprehension','karatun hausa','harshe'], title: 'Hausa sentence structure: subject, action and object', subtitle: 'A beginner example using the present/continuous form', note: 'Hausa subject-aspect forms vary by person and tense. This diagram illustrates one common beginner pattern, not every Hausa sentence structure.', steps: [['👤','Tana','She is · subject + aspect'],['🏃','shan','Drinking · verb phrase'],['💧','ruwa','Water · object']] },
     { keys: ['salah','as-salah','five daily prayers','daily prayers','rak\'ah','rakah','wudhu','wudu','prayer in islam'], title: 'Salah: one rak\'ah and completion of prayer', subtitle: 'The opening Takbir, prayer postures, and the final sitting and Taslim', note: 'This diagram separates the stages of one rak\'ah from the final Tashahhud and Taslim of the complete prayer. Some details of practice differ among Islamic schools of jurisprudence.', steps: [['☝️','Opening Takbir','Begin the prayer by saying Allahu Akbar'],['🧍','Qiyam','Stand and recite the Qur\'an'],['🙇','Ruku','Bow and glorify Allah'],['🧍','I\'tidal','Stand upright after bowing'],['🤲','First Sujud','Prostrate'],['🧎','Jalsah','Sit between the two prostrations'],['🤲','Second Sujud','Prostrate again; one rak\'ah is completed'],['📿','Continue prayer','Repeat the required units; sit for Tashahhud as appropriate'],['🕊️','Final Tashahhud & Taslim','At the end, sit for Tashahhud and conclude with Taslim']] },
     { keys: ['photosynthesis'], title: 'Photosynthesis', subtitle: 'How plants use light energy to make food', note: 'Simplified process diagram; the light-dependent and light-independent reactions involve additional steps.', steps: [['☀️','Sunlight','Energy from the Sun'],['💧','Water + carbon dioxide','Water enters roots; carbon dioxide enters leaves'],['🌿','Green leaf','Chlorophyll captures light energy'],['🍃','Glucose + oxygen','The plant makes glucose and releases oxygen']] },
@@ -609,6 +610,46 @@
     return svg;
   }
 
+  function createFrenchGreetingsDiagram() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 840 440');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'French greeting decision diagram. During daytime say Bonjour; in the evening say Bonsoir. For a teacher, elder or unfamiliar person continue with Comment allez-vous. With a friend use Salut or Ça va. When leaving say Au revoir.');
+    svg.classList.add('french-greetings-diagram');
+    const add = (tag, attrs, value) => {
+      const node = document.createElementNS(ns, tag);
+      Object.entries(attrs || {}).forEach(([key, val]) => node.setAttribute(key, val));
+      if (value) node.textContent = value;
+      svg.appendChild(node);
+      return node;
+    };
+    const label = (x, y, value, size = 18, fill = '#153c5b', weight = 700) =>
+      add('text', { x, y, 'text-anchor': 'middle', 'font-size': size, fill, 'font-weight': weight }, value);
+    const box = (x, y, w, h, title, detail, fill, titleSize = 19) => {
+      add('rect', { x, y, width: w, height: h, rx: 13, fill, stroke: '#b8cbd8', 'stroke-width': 2 });
+      label(x + w / 2, y + 31, title, titleSize, '#153c5b', 800);
+      label(x + w / 2, y + 59, detail, 14, '#52677b', 600);
+    };
+    add('rect', { x: 0, y: 0, width: 840, height: 440, rx: 18, fill: '#f7fafc' });
+    label(420, 38, 'WHEN DO YOU GREET SOMEONE?', 21, '#153c5b', 800);
+    box(35, 72, 365, 75, '☀️ DAYTIME', 'Morning and afternoon', '#e6f3fb');
+    box(440, 72, 365, 75, '🌙 EVENING', 'When evening begins', '#f0eafb');
+    box(35, 177, 365, 75, 'BONJOUR', 'Hello / Good morning / Good afternoon', '#e8f5ee', 23);
+    box(440, 177, 365, 75, 'BONSOIR', 'Good evening', '#fff0d9', 23);
+    add('path', { d: 'M217 147 V177 M622 147 V177', fill: 'none', stroke: '#168477', 'stroke-width': 3 });
+    box(35, 282, 175, 88, 'POLITE', 'Teacher · elder\nnew acquaintance', '#e6f3fb', 17);
+    box(225, 282, 175, 88, 'FRIENDLY', 'Friend · classmate', '#e8f5ee', 17);
+    box(440, 282, 175, 88, 'POLITE', 'Teacher · elder\nnew acquaintance', '#e6f3fb', 17);
+    box(630, 282, 175, 88, 'FRIENDLY', 'Friend · classmate', '#e8f5ee', 17);
+    add('path', { d: 'M217 252 V265 H122 V282 M217 265 H312 V282 M622 252 V265 H527 V282 M622 265 H717 V282', fill: 'none', stroke: '#168477', 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
+    label(122, 405, 'Comment allez-vous ?', 17, '#153c5b', 800);
+    label(312, 405, 'Salut ! / Ça va ?', 17, '#153c5b', 800);
+    label(527, 405, 'Comment allez-vous ?', 17, '#153c5b', 800);
+    label(717, 405, 'Salut ! / Ça va ?', 17, '#153c5b', 800);
+    return svg;
+  }
+
   function createHausaSentenceDiagram() {
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
@@ -706,6 +747,7 @@
     if (diagram.title.startsWith('Salah:')) card.appendChild(createSalahDiagram());
     if (diagram.title === 'Literary devices and their effects') card.appendChild(createLiteraryDevicesDiagram());
     if (diagram.title === 'Home trade and foreign trade') card.appendChild(createTradeDiagram());
+    if (diagram.title.startsWith('French greetings:')) card.appendChild(createFrenchGreetingsDiagram());
     if (diagram.title.startsWith('Hausa sentence structure:')) card.appendChild(createHausaSentenceDiagram());
     if (diagram.title === 'The water cycle') card.appendChild(createWaterCycleDiagram());
     if (diagram.title.startsWith('Double-entry bookkeeping')) card.appendChild(createDoubleEntryDiagram());
