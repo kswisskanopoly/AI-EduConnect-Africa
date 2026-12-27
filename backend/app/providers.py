@@ -272,7 +272,7 @@ async def generate_answer_with_file(question: str, mime_type: str, content: byte
                 {"inline_data": {"mime_type": mime_type, "data": base64.b64encode(content).decode("ascii")}},
             ],
         }],
-        "generationConfig": {"maxOutputTokens": 3000, "temperature": 0.3},
+        "generationConfig": {"maxOutputTokens": GEMINI_MAX_OUTPUT_TOKENS, "temperature": 0.3},
     }
     try:
         async with httpx.AsyncClient(timeout=GEMINI_REQUEST_TIMEOUT_SECONDS) as client:
