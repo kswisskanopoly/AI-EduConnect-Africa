@@ -77,3 +77,8 @@
 .yoruba-language-diagram{display:block;width:100%;height:auto;max-height:560px;margin:8px auto 14px;border:1px solid #d6e5ee;border-radius:14px;background:#f5f9fc}
 .yoruba-language-diagram text{font-family:Arial,Helvetica,sans-serif}
 @media(max-width:600px){.yoruba-language-diagram{min-width:0;max-height:none}}
+
+
+/* Render block quotations and display mathematics without exposing raw HTML. */
+.msg.bot blockquote{margin:.7em 0;padding:.55em .85em;border-left:3px solid #0c8b83;background:#f7fafc;color:#52677b;border-radius:0 8px 8px 0}
+.math-display{display:block;max-width:100%;overflow-x:auto;white-space:pre-wrap;padding:12px 14px;margin:12px 0;background:#f7fafc;border-left:3px solid #145da0;border-radius:0 9px 9px 0;font-size:1.04em}
