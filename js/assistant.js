@@ -236,6 +236,7 @@
     { keys: ['parable of the good samaritan','good samaritan','luke 10:25','luke 10:37'], title: 'The Good Samaritan · showing mercy in action', subtitle: 'Luke 10:25–37 · from seeing a person in need to giving practical care', note: 'The parable does not explain why the priest or Levite passed by. Any suggested reason, such as fear or ritual concerns, is an interpretation rather than a stated fact.', steps: [['📍','Jerusalem → Jericho','A traveller is attacked and left badly injured beside the road.'],['🚶','Priest passes by','He sees the injured traveller but goes past on the other side.'],['🚶','Levite passes by','He also sees the traveller and passes on the other side.'],['❤️','Samaritan shows compassion','He stops, treats the wounds, places the man on his animal and takes him to an inn.'],['🏠','Care is continued','He pays the innkeeper and promises to cover further costs.'],['🤝','Jesus’ lesson','The true neighbour is the one who shows mercy: “Go and do likewise.”']] },
     { keys: ['acids, bases and salts','acids bases and salts','acid base','acids and bases','neutralisation','neutralization','ph scale'], title: 'The pH scale and neutralisation', subtitle: 'Acids and bases can react to form salt and water', note: 'At about 25°C, pH below 7 is acidic, pH 7 is neutral and pH above 7 is alkaline. Never taste or touch laboratory chemicals.', steps: [['🍋','Acid','pH below 7; turns blue litmus red'],['🧪','Base / alkali','A base accepts H⁺ or produces OH⁻ in water'],['⚖️','Neutralisation','An acid reacts with a base'],['💧','Salt + water','Typical products of acid–base neutralisation']] },
 
+    { keys: ['salah','as-salah','five daily prayers','daily prayers','rak\'ah','rakah','wudhu','wudu','prayer in islam'], title: 'Salah: one rak\'ah and completion of prayer', subtitle: 'The opening Takbir, prayer postures, and the final sitting and Taslim', note: 'This diagram separates the stages of one rak\'ah from the final Tashahhud and Taslim of the complete prayer. Some details of practice differ among Islamic schools of jurisprudence.', steps: [['☝️','Opening Takbir','Begin the prayer by saying Allahu Akbar'],['🧍','Qiyam','Stand and recite the Qur\'an'],['🙇','Ruku','Bow and glorify Allah'],['🧍','I\'tidal','Stand upright after bowing'],['🤲','First Sujud','Prostrate'],['🧎','Jalsah','Sit between the two prostrations'],['🤲','Second Sujud','Prostrate again; one rak\'ah is completed'],['📿','Continue prayer','Repeat the required units; sit for Tashahhud as appropriate'],['🕊️','Final Tashahhud & Taslim','At the end, sit for Tashahhud and conclude with Taslim']] },
     { keys: ['photosynthesis'], title: 'Photosynthesis', subtitle: 'How plants use light energy to make food', note: 'Simplified process diagram; the light-dependent and light-independent reactions involve additional steps.', steps: [['☀️','Sunlight','Energy from the Sun'],['💧','Water + carbon dioxide','Water enters roots; carbon dioxide enters leaves'],['🌿','Green leaf','Chlorophyll captures light energy'],['🍃','Glucose + oxygen','The plant makes glucose and releases oxygen']] },
     { keys: ['water cycle','hydrologic cycle'], title: 'The water cycle', subtitle: 'Water moves continuously through the environment', note: 'The cycle is continuous; water can move through several pathways.', steps: [['☀️','Sun heats water','Energy causes evaporation'],['☁️','Condensation','Water vapour cools into tiny droplets'],['🌧️','Precipitation','Water falls as rain, snow or hail'],['🌊','Collection','Water gathers in rivers, lakes and oceans']] },
     { keys: ['electric circuit','electrical circuit','circuit'], title: 'A simple electric circuit', subtitle: 'A complete path allows electric current to flow', note: 'The bulb lights only when the circuit is closed and the components are connected correctly.', steps: [['🔋','Battery','Supplies electrical energy'],['〰️','Connecting wires','Provide a conducting path'],['💡','Bulb','Changes electrical energy into light and heat'],['🔁','Closed path','The loop returns to the battery']] },
@@ -350,6 +351,52 @@
     box(485, 280, 300, 78, 'CONTINUED CARE', 'Takes him to an inn · pays · promises more', '#e4f4eb');
     add('path', { d: 'M775 232 L775 260 L635 260 L635 275 M775 260 L265 260 L265 275', fill: 'none', stroke: '#168477', 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
     label(450, 398, 'JESUS’ INSTRUCTION: “GO AND DO LIKEWISE” · SHOW MERCY THROUGH ACTION', 16, '#153c5b', 800);
+    return svg;
+  }
+
+  function createSalahDiagram() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 900 560');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Salah diagram: opening Takbir, standing Qiyam, bowing Ruku, standing I tidal, first prostration Sujud, sitting Jalsah, second prostration Sujud completing one rakah, then continuing the required units and completing the whole prayer with final Tashahhud and Taslim.');
+    svg.classList.add('salah-sequence-diagram');
+    const add = (tag, attrs, value) => {
+      const node = document.createElementNS(ns, tag);
+      Object.entries(attrs || {}).forEach(([key, val]) => node.setAttribute(key, val));
+      if (value !== undefined) node.textContent = value;
+      svg.appendChild(node);
+      return node;
+    };
+    const label = (x, y, value, size = 16, fill = '#153c5b', weight = 700) =>
+      add('text', { x, y, 'text-anchor': 'middle', 'font-size': size, fill, 'font-weight': weight }, value);
+    const box = (x, y, w, h, title, detail, fill) => {
+      add('rect', { x, y, width: w, height: h, rx: 13, fill, stroke: '#9fb4c3', 'stroke-width': 2 });
+      label(x + w / 2, y + 28, title, 16);
+      label(x + w / 2, y + 52, detail, 12, '#52677b', 600);
+    };
+    add('rect', { x: 0, y: 0, width: 900, height: 560, rx: 18, fill: '#f7fafc' });
+    label(450, 34, 'ONE RAK\'AH · THE MAIN POSTURE SEQUENCE', 20);
+    const nodes = [
+      [25, 65, '1 · OPENING TAKBIR', 'Allahu Akbar', '#e7f1fa'],
+      [245, 65, '2 · QIYAM', 'Standing and recitation', '#e7f1fa'],
+      [465, 65, '3 · RUKU', 'Bowing', '#fff2d8'],
+      [685, 65, '4 · I\'TIDAL', 'Standing upright', '#e7f1fa'],
+      [135, 190, '5 · FIRST SUJUD', 'Prostration', '#e4f4eb'],
+      [355, 190, '6 · JALSAH', 'Sitting between prostrations', '#e7f1fa'],
+      [575, 190, '7 · SECOND SUJUD', 'Prostration; rak\'ah completed', '#e4f4eb']
+    ];
+    nodes.forEach(n => box(n[0], n[1], 190, 76, n[2], n[3], n[4]));
+    const line = (d) => add('path', { d, fill: 'none', stroke: '#168477', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    line('M215 103 L240 103 M435 103 L460 103 M655 103 L680 103');
+    line('M780 141 L780 164 L230 164 L230 185 M325 228 L350 228 M545 228 L570 228');
+    label(450, 310, 'AFTER ONE RAK\'AH', 17, '#153c5b', 800);
+    box(75, 335, 340, 78, 'CONTINUE THE PRAYER', 'Stand for the next rak\'ah when required', '#e7f1fa');
+    box(485, 335, 340, 78, 'AT THE END OF THE PRAYER', 'Final sitting: Tashahhud and blessings', '#fff2d8');
+    line('M670 266 L670 310 L245 310 L245 330 M670 310 L655 330');
+    box(245, 455, 410, 76, 'TASLIM · CONCLUSION', 'Conclude the prayer with the greeting of peace', '#e4f4eb');
+    line('M655 413 L655 438 L450 438 L450 450');
+    label(450, 548, 'The final Tashahhud and Taslim conclude the complete prayer—not every rak\'ah.', 13, '#52677b', 600);
     return svg;
   }
 
@@ -619,6 +666,7 @@
     heading.append(eyebrow, title, subtitle);
     card.appendChild(heading);
     if (diagram.title === 'The Good Samaritan · showing mercy in action') card.appendChild(createGoodSamaritanDiagram());
+    if (diagram.title.startsWith('Salah:')) card.appendChild(createSalahDiagram());
     if (diagram.title === 'Literary devices and their effects') card.appendChild(createLiteraryDevicesDiagram());
     if (diagram.title === 'Home trade and foreign trade') card.appendChild(createTradeDiagram());
     if (diagram.title === 'The water cycle') card.appendChild(createWaterCycleDiagram());
@@ -746,7 +794,7 @@
     try {
       const answer = fileForRequest ? await requestFileAnswer(question, fileForRequest) : await requestAnswer(question);
       renderMarkdown(responseBubble, answer);
-      appendVisualAid(responseBubble, question);
+      appendVisualAid(responseBubble, question + ' ' + answer);
     } catch (error) {
       renderMarkdown(responseBubble, error.message || 'Unable to reach the learning assistant. Please try again.');
     } finally {
