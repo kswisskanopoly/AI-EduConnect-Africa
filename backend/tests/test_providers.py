@@ -46,7 +46,12 @@ class FakeAsyncClient:
         self.request = {"url": url, "headers": headers, "json": json}
         assert headers == {"x-goog-api-key": "server-side-test-key"}
         assert json["contents"][0]["parts"][0]["text"] == "Explain photosynthesis."
-        assert "learner" in json["systemInstruction"]["parts"][0]["text"]
+        prompt = json["systemInstruction"]["parts"][0]["text"]
+        assert "learner" in prompt
+        assert "NH₃(aq)" in prompt
+        assert "Section 24" in prompt
+        assert "Chapter IV" in prompt
+        assert "standard Markdown" in prompt
         return FakeResponse()
 
 
