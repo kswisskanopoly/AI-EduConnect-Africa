@@ -51,6 +51,12 @@ class FakeAsyncClient:
         assert "NH₃(aq)" in prompt
         assert "Section 24" in prompt
         assert "Chapter IV" in prompt
+        assert "Christian Religious Knowledge (CRK)" in prompt
+        assert "Islamic Religious Studies (IRS/IRK)" in prompt
+        assert "Do not omit CRK" in prompt
+        assert "Technical Drawing" in prompt
+        assert "Hausa, French and Arabic" in prompt
+        assert "right-to-left" in prompt
         assert "standard Markdown" in prompt
         return FakeResponse()
 
