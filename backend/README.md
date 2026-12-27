@@ -7,7 +7,7 @@ This directory contains the FastAPI backend used by the AI EduConnect Africa web
 - FastAPI application with a health endpoint (`GET /health`).
 - Assistant capability-status endpoint (`GET /api/v1/assistant/status`).
 - Validated assistant request boundary (`POST /api/v1/assistant/respond`).
-- Bounded PDF/image analysis endpoint (`POST /api/v1/assistant/respond-with-file`) for Gemini; supported files are PDF, JPG, PNG, and WEBP up to 3 MB, processed in memory without persistent storage.
+- Bounded PDF/image analysis endpoint (`POST /api/v1/assistant/respond-with-file`) for Gemini; supported files are PDF, JPG, PNG, and WEBP up to 3 MB, handled through FastAPI/Starlette's spooled temporary upload file, which may use temporary disk storage above the framework's memory threshold; the application does not save uploads to persistent application storage.
 - Environment-based provider selection for server-side Gemini and OpenAI integrations.
 - Strict CORS allowlist for the published GitHub Pages origin; additional origins must be explicitly configured.
 - HTTP request-body limit of 5 MiB, enforced before application parsing; file uploads are separately limited to 3 MiB.
@@ -16,7 +16,7 @@ This directory contains the FastAPI backend used by the AI EduConnect Africa web
 - Gemini and OpenAI provider adapters; automated tests use mocked responses and do not make paid API calls.
 - No user accounts, database, or learner records are included.
 
-The website chat client in `js/assistant.js` sends learner questions to `POST /api/v1/assistant/respond`. Learners can also attach one supported PDF or image to `POST /api/v1/assistant/respond-with-file`; this endpoint is Gemini-only, validates MIME type and file signatures, and does not persist uploads. The backend routes requests to the provider selected in its server-side environment. The website does not contain provider credentials.
+The website chat client in `js/assistant.js` sends learner questions to `POST /api/v1/assistant/respond`. Learners can also attach one supported PDF or image to `POST /api/v1/assistant/respond-with-file`; this endpoint is Gemini-only, validates MIME type and file signatures, uses framework-managed spooled temporary storage, and does not save uploads to persistent application storage. The backend routes requests to the provider selected in its server-side environment. The website does not contain provider credentials.
 
 ## Assistant request boundary
 

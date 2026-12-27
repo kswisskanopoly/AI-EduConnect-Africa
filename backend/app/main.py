@@ -153,7 +153,10 @@ async def assistant_respond_with_file(
     file: UploadFile = File(...),
     _: None = Depends(enforce_assistant_rate_limit),
 ) -> dict[str, str]:
-    """Analyse one small PDF or image in memory; never store learner uploads."""
+    """Analyse a bounded upload using framework-managed temporary file storage.
+
+    Do not create application-level persistent storage for learner uploads.
+    """
     settings = load_ai_settings()
     allowed_types = {"application/pdf", "image/jpeg", "image/png", "image/webp"}
     if file.content_type not in allowed_types:
