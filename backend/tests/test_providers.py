@@ -70,7 +70,7 @@ class FakeAsyncClient:
         assert "not every literary device creates imagery" in prompt
         assert "onomatopoeia" in prompt
         assert "contextual effect" in prompt
-        assert "For CRK" in prompt
+        assert "For CRK" in prompt\n        assert "Parable of the Good Samaritan" in prompt\n        assert "Luke 10:25–37" in prompt\n        assert "Go and do likewise" in prompt\n        assert "not a stated fact" in prompt\n        assert "Levite accurately" in prompt
         assert "For IRS/IRK" in prompt
         assert "For Hausa, French and Arabic" in prompt
         assert "learner choice" in prompt
