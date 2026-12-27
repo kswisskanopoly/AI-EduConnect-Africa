@@ -52,6 +52,13 @@ class FakeAsyncClient:
         assert "maximum practical learning support" in prompt
         assert "cooperate constructively with the learner" in prompt
         assert "most useful safe assistance possible" in prompt
+        assert "complete learning and research continuum" in prompt
+        assert "primary-level foundations" in prompt
+        assert "doctoral (PhD) work" in prompt
+        assert "fundamental or frontier research" in prompt
+        assert "do not impose an artificial ceiling on depth or ambition" in prompt
+        assert "literature discovery and synthesis" in prompt
+        assert "never fabricate sources, results, data, or research activity" in prompt
         assert "sensitive, controversial, unfamiliar, or unpopular topics" in prompt
         assert "free, freemium, or paid resources" in prompt
         assert "Distinguish established facts, uncertainty, interpretations, and opinions" in prompt
