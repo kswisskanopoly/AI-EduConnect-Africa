@@ -57,6 +57,11 @@ class FakeAsyncClient:
         assert "Technical Drawing" in prompt
         assert "Hausa, French and Arabic" in prompt
         assert "right-to-left" in prompt
+        assert "For beginner greeting and pronunciation lessons" in prompt
+        assert "Salut is informal" in prompt
+        assert "nasal vowel /ɔ̃/" in prompt
+        assert "liaison /t/" in prompt
+        assert "genuine visual decision tree" in prompt
         assert "standard Markdown" in prompt
         assert "For General Mathematics" in prompt
         assert "For Further Mathematics" in prompt
