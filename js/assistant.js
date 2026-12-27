@@ -250,8 +250,54 @@
     { keys: ['orthographic projection','first angle projection','third angle projection'], title: 'Orthographic projection · first-angle example', subtitle: 'A stepped block shown in three aligned 2D views', note: 'This example uses first-angle projection: the top view is below the front view, and the right-side view is to the left. The block is 60 mm long, 40 mm high and 30 mm deep; the right-hand step is 20 mm high.', steps: [['1','Front view','A 60 mm × 40 mm stepped outline'],['2','Top view','A 60 mm × 30 mm rectangle with the step edge'],['3','Right-side view','A 30 mm × 20 mm rectangle, placed left of the front view']] },
     { keys: ['respiratory system','human breathing'], title: 'The respiratory system', subtitle: 'Air travels through passages to the lungs', note: 'Gas exchange occurs in tiny air sacs called alveoli.', steps: [['👃','Nose / mouth','Air enters the body'],['↘️','Trachea','Air passes down the windpipe'],['🌿','Bronchi','Air moves into each lung'],['🫁','Alveoli','Oxygen enters blood; carbon dioxide leaves']] },
     { keys: ['principles of democracy','principles of democratic government','democracy principles','pillars of democracy'], title: 'The five principles of democracy', subtitle: 'Five connected principles help make government representative, lawful and accountable', note: 'Human rights and constitutional government support all five principles. Majority decisions must still respect the rights of minorities.', steps: [['🗳️','Citizen participation','People vote, speak, organise and take part in public decisions.'],['✓','Free and fair elections','Voters choose leaders in regular, competitive elections without intimidation.'],['⚖️','Rule of law','Everyone, including public officials, is subject to the law.'],['👥','Majority rule + minority rights','The majority decides many issues while basic minority rights remain protected.'],['🔎','Transparency + accountability','Government explains decisions, shares public information and answers for its actions.']] },
+    { keys: ['double-entry bookkeeping','double entry bookkeeping','double-entry book-keeping','double entry book-keeping','double entry system','double-entry system'], title: 'Double-entry bookkeeping · equal debit and credit', subtitle: 'Every transaction has two or more entries, and total debits equal total credits', note: 'Debit means the left side and credit means the right side. Increases in assets and expenses are debits; increases in liabilities, capital and income are credits. The correct account depends on the transaction.', steps: [['1','Identify accounts','Find every account affected by the transaction.'],['2','Classify accounts','Decide whether each account is an asset, expense, liability, capital or income.'],['3','Apply debit and credit','Use the rules for increases and decreases in each account.'],['4','Balance the entry','Make sure total debit equals total credit.']] },
     { keys: ['demand and supply','demand curve','supply curve','market equilibrium','law of demand','law of supply'], title: 'Demand and supply · market equilibrium', subtitle: 'The downward-sloping demand curve and upward-sloping supply curve meet at equilibrium', note: 'Above the equilibrium price, quantity supplied exceeds quantity demanded (surplus). Below it, quantity demanded exceeds quantity supplied (shortage). A change in the good’s own price causes movement along a curve; other factors can shift the whole curve.', steps: [['📉','Demand (D)','As price rises, quantity demanded usually falls.'],['📈','Supply (S)','As price rises, quantity supplied usually rises.'],['⚖️','Equilibrium (E)','Quantity demanded equals quantity supplied.']] },
   ];
+
+  function createDoubleEntryDiagram() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 820 500');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Double-entry bookkeeping example: owner introduces 50,000 naira cash. Debit Cash 50,000 naira and credit Capital 50,000 naira. Debits equal credits.');
+    svg.classList.add('double-entry-diagram');
+    const add = (tag, attrs, value) => {
+      const node = document.createElementNS(ns, tag);
+      Object.entries(attrs || {}).forEach(([key, val]) => node.setAttribute(key, val));
+      if (value) node.textContent = value;
+      svg.appendChild(node);
+      return node;
+    };
+    const label = (x,y,value,size=18,fill='#153c5b',weight=700,anchor='middle') =>
+      add('text',{x,y,'text-anchor':anchor,'font-size':size,fill,'font-weight':weight},value);
+    add('rect',{x:0,y:0,width:820,height:500,rx:18,fill:'#f7fafc'});
+    label(410,42,'WORKED EXAMPLE: OWNER INTRODUCES ₦50,000 CASH',21,'#153c5b',800);
+    label(410,76,'One transaction · two equal entries',16,'#52677b',600);
+    const accounts=[
+      {x:55,title:'CASH ACCOUNT',side:'DEBIT (Dr.)',amount:'₦50,000',desc:'Asset increases',color:'#e6f3fb'},
+      {x:435,title:'CAPITAL ACCOUNT',side:'CREDIT (Cr.)',amount:'₦50,000',desc:'Owner’s equity increases',color:'#e8f5ee'}
+    ];
+    accounts.forEach(account=>{
+      add('rect',{x:account.x,y:115,width:330,height:235,rx:12,fill:'#ffffff',stroke:'#b8cbd8','stroke-width':2});
+      add('rect',{x:account.x,y:115,width:330,height:48,rx:10,fill:account.color});
+      label(account.x+165,146,account.title,18,'#153c5b',800);
+      add('line',{x1:account.x+165,y1:163,x2:account.x+165,y2:310,stroke:'#8ba1b2','stroke-width':2});
+      label(account.x+82,194,account.side,16,'#168477',800);
+      label(account.x+247,194,account.side.includes('DEBIT')?'CREDIT (Cr.)':'DEBIT (Dr.)',16,'#52677b',700);
+      if(account.side.includes('DEBIT')){
+        label(account.x+82,238,account.amount,22,'#153c5b',800);
+        label(account.x+82,267,'Cash received',14,'#52677b',600);
+      } else {
+        label(account.x+247,238,account.amount,22,'#153c5b',800);
+        label(account.x+247,267,'Capital introduced',14,'#52677b',600);
+      }
+      label(account.x+165,330,account.desc,14,'#52677b',600);
+    });
+    label(410,390,'TOTAL DEBITS  =  TOTAL CREDITS',21,'#168477',800);
+    label(410,422,'₦50,000  =  ₦50,000',24,'#153c5b',800);
+    label(410,468,'The accounting equation remains balanced: Assets = Liabilities + Owner’s Equity',14,'#52677b',600);
+    return svg;
+  }
 
   function createDemocracyDiagram() {
     const ns = 'http://www.w3.org/2000/svg';
@@ -433,6 +479,7 @@
     heading.append(eyebrow, title, subtitle);
     card.appendChild(heading);
     if (diagram.title === 'The water cycle') card.appendChild(createWaterCycleDiagram());
+    if (diagram.title.startsWith('Double-entry bookkeeping')) card.appendChild(createDoubleEntryDiagram());
     if (diagram.title === 'The five principles of democracy') card.appendChild(createDemocracyDiagram());
     if (diagram.title.startsWith('Orthographic projection')) card.appendChild(createOrthographicDiagram());
     if (diagram.title.startsWith('Demand and supply')) card.appendChild(createDemandSupplyDiagram());
