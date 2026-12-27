@@ -7,7 +7,7 @@ This directory contains the FastAPI backend used by the AI EduConnect Africa web
 - FastAPI application with a health endpoint (`GET /health`).
 - Assistant capability-status endpoint (`GET /api/v1/assistant/status`).
 - Validated assistant request boundary (`POST /api/v1/assistant/respond`).
-- Bounded PDF/image analysis endpoint (`POST /api/v1/assistant/respond-with-file`) for Gemini; supported files are PDF, JPG, PNG, and WEBP up to 3 MB, handled through FastAPI/Starlette's spooled temporary upload file, which may use temporary disk storage above the framework's memory threshold; the application does not save uploads to persistent application storage.
+- Bounded PDF/image analysis endpoint (`POST /api/v1/assistant/respond-with-file`) for Gemini; supported files are PDF, JPG, PNG, and WEBP up to 3 MiB, handled through FastAPI/Starlette's spooled temporary upload file, which may use temporary disk storage above the framework's memory threshold; the application does not save uploads to persistent application storage.
 - Environment-based provider selection for server-side Gemini and OpenAI integrations.
 - Strict CORS allowlist for the published GitHub Pages origin; additional origins must be explicitly configured.
 - HTTP request-body limit of 5 MiB, enforced before application parsing; file uploads are separately limited to 3 MiB.
@@ -28,7 +28,7 @@ Send a JSON request to `POST /api/v1/assistant/respond`:
 }
 ```
 
-The question must contain 1–1,000 characters after surrounding whitespace is removed. The file-analysis endpoint accepts one PDF or image file up to 3 MB; the multipart request is bounded by a 5 MiB middleware limit. Invalid requests receive HTTP 422. A valid request is sent to the provider selected in the server-side environment. The Gemini adapter calls Gemini `generateContent`; the OpenAI adapter uses the OpenAI Responses API. If the selected provider is not configured, the backend returns HTTP 503. Provider timeouts return HTTP 504; provider/network failures return HTTP 502. Provider error details and credentials are not returned to learners. Unexpected application errors return a generic HTTP 500 response without internal exception messages or file paths.
+The question must contain 1–1,000 characters after surrounding whitespace is removed. The file-analysis endpoint accepts one PDF or image file up to 3 MiB; the multipart request is bounded by a 5 MiB middleware limit. Invalid requests receive HTTP 422. A valid request is sent to the provider selected in the server-side environment. The Gemini adapter calls Gemini `generateContent`; the OpenAI adapter uses the OpenAI Responses API. If the selected provider is not configured, the backend returns HTTP 503. Provider timeouts return HTTP 504; provider/network failures return HTTP 502. Provider error details and credentials are not returned to learners. Unexpected application errors return a generic HTTP 500 response without internal exception messages or file paths.
 
 ## API documentation exposure
 
@@ -110,7 +110,7 @@ python -m pytest -q
 - CORS allows only the exact origin list in `CORS_ALLOWED_ORIGINS`; it is a browser policy, not authentication or protection against direct API clients.
 - Only `GET` and `POST` methods and the `Content-Type` request header are allowed by CORS.
 - Configure any additional production website origin explicitly in the hosting environment; never use `*`.
-- Logging, privacy, hosting, and other production security controls still require review before connecting the public website.
+- Logging, privacy, hosting and other production security controls require ongoing review now that the public website is connected to the backend.
 - The assistant status endpoint reports configuration information; it does not make a provider network request and must not be treated as a live connectivity test.
 
 ## Shared rate limiting and abuse protection
