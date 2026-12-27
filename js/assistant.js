@@ -37,6 +37,17 @@
       .replace(/[{}]/g, '');
   }
 
+  function getSafeExternalUrl(candidate) {
+    try {
+      const parsed = new URL(candidate);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+      if (parsed.username || parsed.password) return null;
+      return parsed.href;
+    } catch (_) {
+      return null;
+    }
+  }
+
   function appendInline(parent, source) {
     const text = String(source || '')
       .replace(/&#91;|&lbrack;/gi, '[')
@@ -50,11 +61,17 @@
       let node;
       let value;
       if (match[1] && match[2]) {
-        node = document.createElement('a');
-        node.href = match[2];
-        node.target = '_blank';
-        node.rel = 'noopener noreferrer';
-        value = match[1];
+        const safeUrl = getSafeExternalUrl(match[2]);
+        if (safeUrl) {
+          node = document.createElement('a');
+          node.href = safeUrl;
+          node.target = '_blank';
+          node.rel = 'noopener noreferrer';
+          value = match[1];
+        } else {
+          node = document.createTextNode(match[1]);
+          value = null;
+        }
       } else if (match[4]) { node = document.createElement('strong'); value = match[4]; }
       else if (match[5]) { node = document.createElement('del'); value = match[5]; }
       else if (match[6] || match[7]) { node = document.createElement('em'); value = match[6] || match[7]; }
@@ -65,7 +82,7 @@
         node.setAttribute('aria-label', 'Mathematical expression');
         value = formatMath(match[10] || match[11] || match[12] || '');
       }
-      node.textContent = value;
+      if (value !== null) node.textContent = value;
       parent.appendChild(node);
       last = tokenPattern.lastIndex;
     }
