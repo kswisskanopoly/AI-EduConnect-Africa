@@ -55,7 +55,8 @@ The backend currently includes:
 - Configurable CORS origins.
 - Privacy-conscious application logs that avoid recording learner question bodies.
 - Defensive API response headers and safe provider error handling.
-- In-memory file analysis for supported PDF, JPEG, PNG and WEBP uploads, with file-signature checks and no application-level persistent upload storage.\n- Optional Redis-backed rate limiting, disabled unless deliberately configured.
+- In-memory file analysis for supported PDF, JPEG, PNG and WEBP uploads, with file-signature checks and no application-level persistent upload storage.
+- Optional Redis-backed rate limiting, disabled unless deliberately configured.
 
 These controls are implementation features, not proof of a completed security audit or a guarantee against abuse.
 
