@@ -30,9 +30,18 @@
       .replace(/\^([0-9+-])/g, (_, part) => script(part, sup))
       .replace(/\\rightarrow|\\to/g, '→')
       .replace(/\\left|\\right/g, '')
-      .replace(/\\times/g, '×').replace(/\\cdot/g, '·')
+      .replace(/\\times/g, '×').replace(/\\cdots/g, '…').replace(/\\cdot/g, '·')
       .replace(/\\leq/g, '≤').replace(/\\geq/g, '≥')
       .replace(/\\approx/g, '≈').replace(/\\pi/g, 'π')
+      .replace(/\\div/g, '÷').replace(/\\pm/g, '±').replace(/\\neq|\\ne/g, '≠')
+      .replace(/\\infty/g, '∞').replace(/\\sum/g, 'Σ').replace(/\\int/g, '∫')
+      .replace(/\\alpha/g, 'α').replace(/\\beta/g, 'β').replace(/\\gamma/g, 'γ')
+      .replace(/\\theta/g, 'θ').replace(/\\Delta/g, 'Δ').replace(/\\lambda/g, 'λ')
+      .replace(/\\mu/g, 'μ').replace(/\\sigma/g, 'σ').replace(/\\omega/g, 'ω')
+      .replace(/\\dots/g, '…')
+      .replace(/\\(?:begin|end)\{(?:aligned|align\*?|gathered|cases)\}/g, '')
+      .replace(/\\\\/g, '  ')
+      .replace(/\\qquad|\\quad/g, '   ')
       .replace(/\\degree/g, '°').replace(/\\,/g, ' ')
       .replace(/[{}]/g, '');
   }
@@ -69,11 +78,21 @@
     }
   }
 
+  function decodeMarkdownEntities(value) {
+    const named = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0', lbrack: '[', rbrack: ']' };
+    return String(value || '').replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp|lbrack|rbrack);/gi, (match, entity) => {
+      const key = entity.toLowerCase();
+      if (Object.prototype.hasOwnProperty.call(named, key)) return named[key];
+      const hexadecimal = key.startsWith('#x');
+      const codePoint = Number.parseInt(key.slice(hexadecimal ? 2 : 1), hexadecimal ? 16 : 10);
+      if (!Number.isInteger(codePoint) || codePoint < 0 || codePoint > 0x10ffff || (codePoint >= 0xd800 && codePoint <= 0xdfff)) return match;
+      return String.fromCodePoint(codePoint);
+    });
+  }
+
   function appendInline(parent, source) {
-    const text = String(source || '')
-      .replace(/&#91;|&lbrack;/gi, '[')
-      .replace(/&#93;|&rbrack;/gi, ']')
-      .replace(/\\+([\\*_~#|\x60])/g, '$1');
+    const text = decodeMarkdownEntities(String(source || ''))
+      .replace(/\\+([\\*_~#|\x60>])/g, '$1');
     const tokenPattern = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(\*\*|__)(.+?)\3|~~(.+?)~~|\*([^*\n]+)\*|_([^_\n]+)_|(\x60)(.+?)\8|\\\((.+?)\\\)|\\\[(.+?)\\\]|\$([^$\n]+)\$/g;
     let last = 0;
     let match;
@@ -188,6 +207,37 @@
         codeBlock.firstChild.appendChild(document.createTextNode(rawLine + '\n'));
         continue;
       }
+      if (line.startsWith('\\[')) {
+        flushTextBlocks();
+        const firstPart = line.slice(2);
+        const sameLineClose = firstPart.indexOf('\\]');
+        const expressionParts = [];
+        if (sameLineClose >= 0) {
+          expressionParts.push(firstPart.slice(0, sameLineClose));
+        } else {
+          let closingLine = -1;
+          for (let candidate = i + 1; candidate < lines.length; candidate += 1) {
+            if (lines[candidate].includes('\\]')) { closingLine = candidate; break; }
+          }
+          if (closingLine < 0) {
+            paragraph.push(rawLine);
+            continue;
+          }
+          expressionParts.push(firstPart);
+          for (let candidate = i + 1; candidate <= closingLine; candidate += 1) {
+            const closingIndex = lines[candidate].indexOf('\\]');
+            expressionParts.push(closingIndex >= 0 ? lines[candidate].slice(0, closingIndex) : lines[candidate]);
+          }
+          i = closingLine;
+        }
+        const displayMath = document.createElement('div');
+        displayMath.className = 'math-expression math-display';
+        displayMath.setAttribute('role', 'math');
+        displayMath.setAttribute('aria-label', 'Displayed mathematical expression');
+        displayMath.textContent = formatMath(expressionParts.join(' '));
+        container.appendChild(displayMath);
+        continue;
+      }
       if (!line) { flushTextBlocks(); continue; }
       if (i + 1 < lines.length && line.includes('|') && isTableSeparator(lines[i + 1])) {
         i = appendTable(i);
@@ -200,6 +250,13 @@
         const h = document.createElement('h' + heading[1].length);
         appendInline(h, heading[2]);
         container.appendChild(h);
+        continue;
+      }
+      if (line.startsWith('>')) {
+        flushTextBlocks();
+        const quote = document.createElement('blockquote');
+        appendInline(quote, line.replace(/^>\s?/, ''));
+        container.appendChild(quote);
         continue;
       }
       if (/^(---+|\*\s*\*\s*\*|___+)$/.test(line)) {

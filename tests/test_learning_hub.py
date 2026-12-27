@@ -40,6 +40,22 @@ class LearningHubTests(unittest.TestCase):
                 self.assertIn(marker, ASSISTANT)
             self.assertIn(markers[3], VISUAL_CSS)
 
+    def test_markdown_renderer_handles_entities_quotes_and_display_math(self):
+        for marker in (
+            "function decodeMarkdownEntities",
+            "amp: '&'",
+            "lt: '<'",
+            "gt: '>'",
+            "math-display",
+            "document.createElement('blockquote')",
+            "formatMath(expressionParts.join(' '))",
+        ):
+            self.assertIn(marker, ASSISTANT)
+
+    def test_math_formatter_supports_common_scientific_symbols(self):
+        for marker in (r"\\div", r"\\pm", r"\\neq", r"\\infty", r"\\sum", r"\\int"):
+            self.assertIn(marker, ASSISTANT)
+
     def test_learning_hub_assets_exist(self):
         for asset in ("css/learning-visuals.css", "css/learning-hub.css", "index.html", "js/assistant.js"):
             self.assertTrue((ROOT / asset).is_file(), asset)
