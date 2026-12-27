@@ -237,6 +237,7 @@
     { keys: ['acids, bases and salts','acids bases and salts','acid base','acids and bases','neutralisation','neutralization','ph scale'], title: 'The pH scale and neutralisation', subtitle: 'Acids and bases can react to form salt and water', note: 'At about 25°C, pH below 7 is acidic, pH 7 is neutral and pH above 7 is alkaline. Never taste or touch laboratory chemicals.', steps: [['🍋','Acid','pH below 7; turns blue litmus red'],['🧪','Base / alkali','A base accepts H⁺ or produces OH⁻ in water'],['⚖️','Neutralisation','An acid reacts with a base'],['💧','Salt + water','Typical products of acid–base neutralisation']] },
 
     { keys: ['french greetings','basic french greetings','bonjour','bonsoir','comment allez-vous','comment allez vous','salut','french pronunciation'], title: 'French greetings: choose the right expression', subtitle: 'Daytime and evening greetings, with polite and informal ways to continue the conversation', note: 'Bonjour and bonsoir work in both polite and familiar situations. Salut is informal. The time boundary is contextual; use bonsoir when greeting someone in the evening.', steps: [['☀️','Daytime','Start with Bonjour.'],['🌙','Evening','Start with Bonsoir.'],['🤝','Polite / unfamiliar','Use Comment allez-vous ?'],['😊','Friend / familiar','Use Salut ! or Ça va ?'],['👋','Leaving','Use Au revoir.']] },
+    { keys: ['arabic alphabet','arabic letters','harakat','fatḥah','fathah','kasrah','dammah','ḍammah','sukun','sukūn','short vowels in arabic','arabic short vowels'], title: 'Arabic alphabet and short vowels · الحروف والحركات', subtitle: 'Read from right to left; see how fatḥah, kasrah and ḍammah sit around ب', note: 'Arabic letters change shape with their joining position. ا د ذ ر ز و do not join to a following letter on their left. The vowel marks shown here are short vowels; long-vowel letters are a separate spelling pattern.', steps: [['ا ب ت ث','Alphabet','The 28 basic letters are read from right to left.'],['بَ','Fatḥah','A short /a/ sound; the mark is above ب.'],['بِ','Kasrah','A short /i/ sound; the mark is below ب.'],['بُ','Ḍammah','A short /u/ sound; the mark is above ب.'],['بْ','Sukūn','No short vowel follows the consonant.']] },
     { keys: ['hausa grammar','hausa language','hausa sentence','hausa comprehension','karatun hausa','harshe'], title: 'Hausa sentence structure: subject, action and object', subtitle: 'A beginner example using the present/continuous form', note: 'Hausa subject-aspect forms vary by person and tense. This diagram illustrates one common beginner pattern, not every Hausa sentence structure.', steps: [['👤','Tana','She is · subject + aspect'],['🏃','shan','Drinking · verb phrase'],['💧','ruwa','Water · object']] },
     { keys: ['salah','as-salah','five daily prayers','daily prayers','rak\'ah','rakah','wudhu','wudu','prayer in islam'], title: 'Salah: one rak\'ah and completion of prayer', subtitle: 'The opening Takbir, prayer postures, and the final sitting and Taslim', note: 'This diagram separates the stages of one rak\'ah from the final Tashahhud and Taslim of the complete prayer. Some details of practice differ among Islamic schools of jurisprudence.', steps: [['☝️','Opening Takbir','Begin the prayer by saying Allahu Akbar'],['🧍','Qiyam','Stand and recite the Qur\'an'],['🙇','Ruku','Bow and glorify Allah'],['🧍','I\'tidal','Stand upright after bowing'],['🤲','First Sujud','Prostrate'],['🧎','Jalsah','Sit between the two prostrations'],['🤲','Second Sujud','Prostrate again; one rak\'ah is completed'],['📿','Continue prayer','Repeat the required units; sit for Tashahhud as appropriate'],['🕊️','Final Tashahhud & Taslim','At the end, sit for Tashahhud and conclude with Taslim']] },
     { keys: ['photosynthesis'], title: 'Photosynthesis', subtitle: 'How plants use light energy to make food', note: 'Simplified process diagram; the light-dependent and light-independent reactions involve additional steps.', steps: [['☀️','Sunlight','Energy from the Sun'],['💧','Water + carbon dioxide','Water enters roots; carbon dioxide enters leaves'],['🌿','Green leaf','Chlorophyll captures light energy'],['🍃','Glucose + oxygen','The plant makes glucose and releases oxygen']] },
@@ -650,6 +651,47 @@
     return svg;
   }
 
+  function createArabicAlphabetDiagram() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 900 500');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Arabic alphabet and short vowel diagram. Arabic is read from right to left. Fatḥah is above ب and gives a short a sound, kasrah is below ب and gives a short i sound, ḍammah is above ب and gives a short u sound, and sukūn marks no following short vowel. The six non-joining letters are alif, dal, dhal, ra, zay and waw.');
+    svg.classList.add('arabic-alphabet-diagram');
+    const add = (tag, attrs, value) => {
+      const node = document.createElementNS(ns, tag);
+      Object.entries(attrs || {}).forEach(([key, val]) => node.setAttribute(key, val));
+      if (value !== undefined) node.textContent = value;
+      svg.appendChild(node);
+      return node;
+    };
+    const label = (x, y, value, size = 20, fill = '#153c5b', weight = 700) =>
+      add('text', { x, y, 'text-anchor': 'middle', 'font-size': size, fill, 'font-weight': weight }, value);
+    add('rect', { x: 0, y: 0, width: 900, height: 500, rx: 18, fill: '#f5f9fc' });
+    label(450, 42, 'ARABIC IS READ FROM RIGHT TO LEFT  ←', 22, '#153c5b', 800);
+    label(450, 78, 'الحروف الهجائية · 28 basic letters', 25, '#153c5b', 800);
+    add('rect', { x: 34, y: 96, width: 832, height: 68, rx: 12, fill: '#e7f1f8', stroke: '#c5d9e7' });
+    add('text', { x: 450, y: 140, 'text-anchor': 'middle', direction: 'rtl', 'unicode-bidi': 'plaintext', 'font-size': 30, fill: '#153c5b', 'font-weight': 700 }, 'ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي');
+    label(450, 194, 'SHORT VOWELS (HARAKAT) · practise on ب', 19, '#52677b', 800);
+    const cards = [
+      { x: 55, glyph: 'بَ', name: 'FATḤAH  ـَ', sound: 'short /a/', place: 'ABOVE the letter', fill: '#e8f4eb', stroke: '#4d9660' },
+      { x: 270, glyph: 'بِ', name: 'KASRAH  ـِ', sound: 'short /i/', place: 'BELOW the letter', fill: '#eaf2fb', stroke: '#4380b2' },
+      { x: 485, glyph: 'بُ', name: 'ḌAMMAH  ـُ', sound: 'short /u/', place: 'ABOVE the letter', fill: '#fff3df', stroke: '#c88928' },
+      { x: 700, glyph: 'بْ', name: 'SUKŪN  ـْ', sound: 'no short vowel', place: 'NO vowel after ب', fill: '#f0eafb', stroke: '#8064ae' }
+    ];
+    cards.forEach(card => {
+      add('rect', { x: card.x, y: 210, width: 190, height: 170, rx: 14, fill: card.fill, stroke: card.stroke, 'stroke-width': 2 });
+      add('text', { x: card.x + 95, y: 285, 'text-anchor': 'middle', direction: 'rtl', 'font-size': 64, fill: '#153c5b', 'font-weight': 700 }, card.glyph);
+      label(card.x + 95, 316, card.name, 15, card.stroke, 800);
+      label(card.x + 95, 344, card.sound, 17, '#153c5b', 700);
+      label(card.x + 95, 365, card.place, 12, '#52677b', 600);
+    });
+    label(450, 416, 'Some letters do not join to the next letter on their left:', 16, '#153c5b', 700);
+    add('text', { x: 450, y: 454, 'text-anchor': 'middle', direction: 'rtl', 'font-size': 30, fill: '#8a5420', 'font-weight': 800 }, 'ا د ذ ر ز و');
+    label(450, 482, 'Alif · Dāl · Dhāl · Rāʾ · Zāy · Wāw', 14, '#52677b', 600);
+    return svg;
+  }
+
   function createHausaSentenceDiagram() {
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
@@ -748,6 +790,7 @@
     if (diagram.title === 'Literary devices and their effects') card.appendChild(createLiteraryDevicesDiagram());
     if (diagram.title === 'Home trade and foreign trade') card.appendChild(createTradeDiagram());
     if (diagram.title.startsWith('French greetings:')) card.appendChild(createFrenchGreetingsDiagram());
+    if (diagram.title.startsWith('Arabic alphabet and short vowels')) card.appendChild(createArabicAlphabetDiagram());
     if (diagram.title.startsWith('Hausa sentence structure:')) card.appendChild(createHausaSentenceDiagram());
     if (diagram.title === 'The water cycle') card.appendChild(createWaterCycleDiagram());
     if (diagram.title.startsWith('Double-entry bookkeeping')) card.appendChild(createDoubleEntryDiagram());
