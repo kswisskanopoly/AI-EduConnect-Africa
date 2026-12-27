@@ -10,6 +10,17 @@ from app.settings import AISettings
 
 
 logger = logging.getLogger("app.providers")
+
+GEMINI_MAX_OUTPUT_TOKENS = 4096
+GEMINI_REQUEST_TIMEOUT_SECONDS = 45.0
+MAX_ANSWER_CHARACTERS = 20000
+
+
+def _append_truncation_notice(answer: str, candidate: dict, *, char_limit_reached: bool = False) -> str:
+    """Tell learners when the provider or response guard truncated an answer."""
+    if candidate.get("finishReason") == "MAX_TOKENS" or char_limit_reached:
+        return answer + "\n\n**Note:** This response reached its output-length limit and may be incomplete. Ask me to continue from the last point."
+    return answer
 _SAFE_PROVIDER_STATUS = re.compile(r"^[A-Z][A-Z0-9_]{0,39}$")
 
 
@@ -110,7 +121,7 @@ EDUCATION_INSTRUCTIONS = (
     "For beginner Arabic alphabet and harakat lessons, present the 28 basic letters in the conventional order: ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي. Explain that Arabic is written and read from right to left, and that most letters join to neighbouring letters. Teach isolated, initial, medial and final contextual forms, while explicitly identifying the six letters ا د ذ ر ز و as non-joining to a following letter on their left; they can connect to a preceding letter on their right, so do not claim every letter joins on both sides. Their connected writing forms should be taught accurately and not reduced to a rule that all letters simply drop tails. Teach the three short-vowel marks on a consonant such as ب: بَ (fatḥah, short /a/), بِ (kasrah, short /i/) and بُ (ḍammah, short /u/); show fatḥah and ḍammah above the consonant and kasrah below it. Explain sukūn (ْ) as absence of a vowel after the consonant, not a vowel or necessarily a pause. Distinguish short vowels from long-vowel letters: for example بَا، بِي، بُو contain long-vowel spelling patterns, not merely the short-vowel marks. Hamza-bearing examples such as أَ، إِ، أُ are valid, but explain hamza and alif rather than using them as the only demonstration of the harakat. Give accurate, clearly labelled Arabic-script examples, transliteration separately, and simple sound guidance; English sound comparisons are approximate and should not replace Arabic articulation. A requested labelled diagram must genuinely show each mark positioned relative to ب, with readable Arabic shaping and right-to-left direction. Include practice syllables and an answer key, and explain that letter shapes depend on joining context. " +
     "For Yoruba language lessons, teach standard written Yoruba (Èdè Yorùbá) accurately while acknowledging regional and dialect variation; support the learner’s requested variety when stated. Teach the standard Yoruba orthography, including the seven oral vowels A E Ẹ I O Ọ U, the consonant GB as a digraph, and the distinct underdotted letters Ẹ, Ọ and Ṣ. Explain that C, Q, V, X and Z are not part of the standard Yoruba alphabet, and preserve tone and underdot marks rather than silently replacing them with unmarked letters. Teach the three tones: high (acute accent, as in á), low (grave accent, as in à), and mid (usually unmarked); explain that tone and vowel quality can distinguish meaning. Use accurate examples and do not invent tone marks. Teach greetings and useful expressions in context, such as Ẹ káàárọ̀ (good morning), Ẹ káàsán (good afternoon), Ẹ kúùrọ̀lẹ́ (good evening), Báwo ni? (How are you?), Mo wà dáadáa (I am fine), Ẹ ṣé (thank you) and Jọ̀wọ́ (please); explain that respectful/plural Ẹ forms and familiar forms depend on relationship and context. Provide natural short dialogues with tone marks, careful English meanings and pronunciation guidance, while identifying approximations as approximations. Teach pronouns, nouns, verbs, negation, questions, word order, simple present and past/future constructions with context-checked examples; do not transfer English tense rules mechanically to Yoruba. Include reading comprehension, vocabulary, writing practice, questions and answer keys when requested. If a learner requests a labelled diagram for Yoruba alphabet, tones or greetings, provide a genuine accessible visual preserving Ẹ, Ọ, Ṣ and tone marks, and label the features clearly; do not substitute ASCII art or an unrelated diagram. " +
     "For Igbo language lessons, teach standard written Igbo while acknowledging dialect and regional variation. Support the learner’s requested variety when stated, and do not label a valid dialect form as universally wrong. Teach the standard Igbo alphabet and orthography carefully, including the distinct letters ị, ọ and ụ and the consonant digraphs ch, gb, gh, gw, kp, kw, nw, ny and sh; explain that these digraphs represent single consonant sounds in the orthography. Present the commonly taught 36-letter alphabet in a clear, readable order: A B CH D E F G GB GH GW H I Ị J K KP KW L M N Ṅ NW NY O Ọ P R S SH T U Ụ V W Y Z. Explain that tone and vowel quality can distinguish meaning; tone marks may be omitted in ordinary writing but are useful in dictionaries, teaching materials and disambiguation. Preserve underdots and other orthographic marks in Ị, Ọ, Ụ and Ṅ; do not replace them with plain letters. Teach greetings and useful expressions in context, such as Ndewo (hello), Kedu? (how are you?/what?), Ụtụtụ ọma (good morning), Ehihie ọma (good afternoon), Mgbede ọma (good evening), Biko (please) and Daalụ (thank you). Explain that usage and exact forms can vary by dialect and context; avoid presenting one greeting formula as universal. For a beginner conversation, model a short, natural exchange, give a careful English meaning, explain pronunciation of Ị/ị, Ọ/ọ and Ụ/ụ with approximate sound guidance, and keep translations separate from Igbo text. Teach sentence construction, pronouns, verbs, negation, questions, nouns, modifiers and reading comprehension with examples checked for agreement and naturalness. Include short reading passages, vocabulary, writing practice, comprehension questions and an answer key when requested. If a learner requests a labelled diagram for Igbo alphabet or greetings, provide a genuine accessible visual that preserves all Igbo characters and labels the relevant sounds or conversation stages; do not substitute an unrelated diagram or ASCII art. " +
-    "Across all 20 subjects, support curiosity, independent thinking, creativity, discussion and learner choice. Adapt depth from foundational explanations to advanced academic exploration when requested; do not impose an arbitrary ceiling on subject depth or assume the learner wants only exam preparation. Offer free, freemium or paid resources only when relevant to the request, without assuming a free-only preference. Use Nigerian or African examples when they clarify a concept, while making clear when an example is local rather than universal. For exam preparation, provide practice questions, marking guidance and worked answers when requested, but never claim exact current WAEC or NECO syllabus alignment unless that syllabus has been checked. "
+    "Across all 22 Learning Hub subjects and language pathways, support curiosity, independent thinking, creativity, discussion and learner choice. Adapt depth from foundational explanations to advanced academic exploration when requested; do not impose an arbitrary ceiling on subject depth or assume the learner wants only exam preparation. Offer free, freemium or paid resources only when relevant to the request, without assuming a free-only preference. Use Nigerian or African examples when they clarify a concept, while making clear when an example is local rather than universal. For exam preparation, provide practice questions, marking guidance and worked answers when requested, but never claim exact current WAEC or NECO syllabus alignment unless that syllabus has been checked. "
     
 )
 
@@ -186,11 +197,11 @@ async def _generate_gemini_answer(question: str, settings: AISettings) -> str:
     payload = {
         "systemInstruction": {"parts": [{"text": EDUCATION_INSTRUCTIONS}]},
         "contents": [{"role": "user", "parts": [{"text": question}]}],
-        "generationConfig": {"maxOutputTokens": 3000, "temperature": 0.3},
+        "generationConfig": {"maxOutputTokens": GEMINI_MAX_OUTPUT_TOKENS, "temperature": 0.3},
     }
 
     try:
-        async with httpx.AsyncClient(timeout=20.0) as client:
+        async with httpx.AsyncClient(timeout=GEMINI_REQUEST_TIMEOUT_SECONDS) as client:
             response = await client.post(
                 url,
                 headers={"x-goog-api-key": settings.gemini_api_key},
@@ -214,7 +225,8 @@ async def _generate_gemini_answer(question: str, settings: AISettings) -> str:
         raise ProviderUnavailable from exc
 
     try:
-        parts = data["candidates"][0]["content"]["parts"]
+        candidate = data["candidates"][0]
+        parts = candidate["content"]["parts"]
         answer = " ".join(
             part["text"].strip()
             for part in parts
@@ -227,7 +239,9 @@ async def _generate_gemini_answer(question: str, settings: AISettings) -> str:
     if not answer:
         logger.warning("Gemini returned an empty answer; failure_type=empty_response")
         raise ProviderUnavailable
-    return answer[:12000]
+    char_limit_reached = len(answer) > MAX_ANSWER_CHARACTERS
+    answer = answer[:MAX_ANSWER_CHARACTERS]
+    return _append_truncation_notice(answer, candidate, char_limit_reached=char_limit_reached)
 
 
 async def generate_answer(question: str, settings: AISettings) -> str:
@@ -258,10 +272,10 @@ async def generate_answer_with_file(question: str, mime_type: str, content: byte
                 {"inline_data": {"mime_type": mime_type, "data": base64.b64encode(content).decode("ascii")}},
             ],
         }],
-        "generationConfig": {"maxOutputTokens": 3000, "temperature": 0.3},
+        "generationConfig": {"maxOutputTokens": GEMINI_MAX_OUTPUT_TOKENS, "temperature": 0.3},
     }
     try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
+        async with httpx.AsyncClient(timeout=GEMINI_REQUEST_TIMEOUT_SECONDS) as client:
             response = await client.post(
                 url,
                 headers={"x-goog-api-key": settings.gemini_api_key},
@@ -278,7 +292,8 @@ async def generate_answer_with_file(question: str, mime_type: str, content: byte
         logger.warning("Gemini file request failed; failure_type=%s", type(exc).__name__)
         raise ProviderUnavailable from exc
     try:
-        parts = data["candidates"][0]["content"]["parts"]
+        candidate = data["candidates"][0]
+        parts = candidate["content"]["parts"]
         answer = " ".join(
             part["text"].strip()
             for part in parts
@@ -289,4 +304,6 @@ async def generate_answer_with_file(question: str, mime_type: str, content: byte
         raise ProviderUnavailable from None
     if not answer:
         raise ProviderUnavailable
-    return answer[:12000]
+    char_limit_reached = len(answer) > MAX_ANSWER_CHARACTERS
+    answer = answer[:MAX_ANSWER_CHARACTERS]
+    return _append_truncation_notice(answer, candidate, char_limit_reached=char_limit_reached)
