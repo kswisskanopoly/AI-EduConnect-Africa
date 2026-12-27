@@ -43,3 +43,8 @@
 .demand-supply-diagram{display:block;width:100%;height:auto;max-height:520px;margin:8px auto 14px;border:1px solid #d6e5ee;border-radius:14px;background:#f7fafc}
 .demand-supply-diagram text{font-family:Arial,Helvetica,sans-serif}
 @media(max-width:600px){.demand-supply-diagram{min-width:0;max-height:none}}
+
+/* Five-pillar democracy diagram: labelled, accessible and mobile responsive. */
+.democracy-diagram{display:block;width:100%;height:auto;max-height:560px;margin:8px auto 14px;border:1px solid #d6e5ee;border-radius:14px;background:#f7fafc}
+.democracy-diagram text{font-family:Arial,Helvetica,sans-serif}
+@media(max-width:600px){.democracy-diagram{min-width:0;max-height:none}}
