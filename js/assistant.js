@@ -239,6 +239,7 @@
     { keys: ['french greetings','basic french greetings','bonjour','bonsoir','comment allez-vous','comment allez vous','salut','french pronunciation'], title: 'French greetings: choose the right expression', subtitle: 'Daytime and evening greetings, with polite and informal ways to continue the conversation', note: 'Bonjour and bonsoir work in both polite and familiar situations. Salut is informal. The time boundary is contextual; use bonsoir when greeting someone in the evening.', steps: [['☀️','Daytime','Start with Bonjour.'],['🌙','Evening','Start with Bonsoir.'],['🤝','Polite / unfamiliar','Use Comment allez-vous ?'],['😊','Friend / familiar','Use Salut ! or Ça va ?'],['👋','Leaving','Use Au revoir.']] },
     { keys: ['arabic alphabet','arabic letters','harakat','fatḥah','fathah','kasrah','dammah','ḍammah','sukun','sukūn','short vowels in arabic','arabic short vowels'], title: 'Arabic alphabet and short vowels · الحروف والحركات', subtitle: 'Read from right to left; see how fatḥah, kasrah and ḍammah sit around ب', note: 'Arabic letters change shape with their joining position. ا د ذ ر ز و do not join to a following letter on their left. The vowel marks shown here are short vowels; long-vowel letters are a separate spelling pattern.', steps: [['ا ب ت ث','Alphabet','The 28 basic letters are read from right to left.'],['بَ','Fatḥah','A short /a/ sound; the mark is above ب.'],['بِ','Kasrah','A short /i/ sound; the mark is below ب.'],['بُ','Ḍammah','A short /u/ sound; the mark is above ب.'],['بْ','Sukūn','No short vowel follows the consonant.']] },
     { keys: ['hausa grammar','hausa language','hausa sentence','hausa comprehension','karatun hausa','harshe'], title: 'Hausa sentence structure: subject, action and object', subtitle: 'A beginner example using the present/continuous form', note: 'Hausa subject-aspect forms vary by person and tense. This diagram illustrates one common beginner pattern, not every Hausa sentence structure.', steps: [['👤','Tana','She is · subject + aspect'],['🏃','shan','Drinking · verb phrase'],['💧','ruwa','Water · object']] },
+    { keys: ['yoruba alphabet','yoruba letters','yoruba language','yoruba greetings','yoruba pronunciation','ede yoruba','èdè yorùbá','ẹ káàárọ̀','báwo ni'], title: 'Yoruba alphabet, tones and everyday greetings', subtitle: 'Learn the seven oral vowels, the GB digraph, tone marks and respectful greetings', note: 'Standard Yoruba uses high, low and mid tones; the mid tone is usually unmarked. Preserve Ẹ, Ọ, Ṣ and tone marks. Greeting forms vary with relationship, time and dialect.', steps: [['A E Ẹ I O Ọ U','Seven vowels','Ẹ and Ọ are distinct letters; keep their underdots.'],['GB','Consonant digraph','GB represents a single consonant sound in Yoruba.'],['á · à · a','Three tones','High (acute), low (grave), and mid (usually unmarked).'],['Ẹ káàárọ̀','Good morning','A respectful greeting; tone marks guide pronunciation.'],['Báwo ni? · Ẹ ṣé','How are you? · Thank you','Practise a natural exchange and polite forms.']] },
     { keys: ['igbo alphabet','igbo letters','igbo language','igbo greetings','igbo pronunciation','asusu igbo','asụsụ igbo','nde wo','ndewo'], title: 'Igbo alphabet and everyday greetings', subtitle: 'Preserve Igbo letters and practise a short, respectful greeting exchange', note: 'The standard teaching alphabet is commonly presented with 36 letters. Dialect, tone and greeting usage can vary; tone marks are useful for learning even when omitted in ordinary writing.', steps: [['A–Z + digraphs','Alphabet','Notice Ị, Ọ, Ụ, Ṅ and consonant digraphs such as CH, GB, KP and NW.'],['Ndewo','Hello','A common greeting; usage varies with context and dialect.'],['Kedu?','How are you? / What?','Meaning depends on the conversation.'],['Ọ dị m mma.','I am fine.','A common response; practise the sounds and tone.'],['Daalụ · Biko','Thank you · Please','Use polite expressions in context.']] },
     { keys: ['salah','as-salah','five daily prayers','daily prayers','rak\'ah','rakah','wudhu','wudu','prayer in islam'], title: 'Salah: one rak\'ah and completion of prayer', subtitle: 'The opening Takbir, prayer postures, and the final sitting and Taslim', note: 'This diagram separates the stages of one rak\'ah from the final Tashahhud and Taslim of the complete prayer. Some details of practice differ among Islamic schools of jurisprudence.', steps: [['☝️','Opening Takbir','Begin the prayer by saying Allahu Akbar'],['🧍','Qiyam','Stand and recite the Qur\'an'],['🙇','Ruku','Bow and glorify Allah'],['🧍','I\'tidal','Stand upright after bowing'],['🤲','First Sujud','Prostrate'],['🧎','Jalsah','Sit between the two prostrations'],['🤲','Second Sujud','Prostrate again; one rak\'ah is completed'],['📿','Continue prayer','Repeat the required units; sit for Tashahhud as appropriate'],['🕊️','Final Tashahhud & Taslim','At the end, sit for Tashahhud and conclude with Taslim']] },
     { keys: ['photosynthesis'], title: 'Photosynthesis', subtitle: 'How plants use light energy to make food', note: 'Simplified process diagram; the light-dependent and light-independent reactions involve additional steps.', steps: [['☀️','Sunlight','Energy from the Sun'],['💧','Water + carbon dioxide','Water enters roots; carbon dioxide enters leaves'],['🌿','Green leaf','Chlorophyll captures light energy'],['🍃','Glucose + oxygen','The plant makes glucose and releases oxygen']] },
@@ -729,6 +730,59 @@
     return svg;
   }
 
+  function createYorubaAlphabetDiagram() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 900 440');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Yoruba learning diagram showing seven vowels A E Ẹ I O Ọ U, consonant digraph GB, high low and mid tones, and greetings Ẹ káàárọ̀, Báwo ni, Mo wà dáadáa and Ẹ ṣé.');
+    svg.classList.add('yoruba-language-diagram');
+    const add = (tag, attrs, value) => {
+      const node = document.createElementNS(ns, tag);
+      Object.entries(attrs || {}).forEach(([key, val]) => node.setAttribute(key, val));
+      if (value !== undefined) node.textContent = value;
+      svg.appendChild(node);
+      return node;
+    };
+    const label = (x, y, value, size = 20, fill = '#153c5b', weight = 700) =>
+      add('text', { x, y, 'text-anchor': 'middle', 'font-size': size, fill, 'font-weight': weight }, value);
+    add('rect', { x: 0, y: 0, width: 900, height: 440, rx: 18, fill: '#f5f9fc' });
+    label(450, 38, 'ÈDÈ YORÙBÁ · YORUBA LANGUAGE', 23, '#153c5b', 800);
+    label(450, 72, 'Seven oral vowels', 17, '#52677b', 700);
+    const vowels = ['A','E','Ẹ','I','O','Ọ','U'];
+    vowels.forEach((v, i) => {
+      const x = 68 + i * 110;
+      add('rect', { x, y: 88, width: 82, height: 54, rx: 10, fill: ['Ẹ','Ọ'].includes(v) ? '#fff0d9' : '#e7f1f8', stroke: '#c5d9e7' });
+      label(x + 41, 124, v, 27, '#153c5b', 800);
+    });
+    label(450, 181, 'GB', 28, '#153c5b', 800);
+    label(450, 207, 'One consonant digraph · preserve Ẹ, Ọ and Ṣ in writing', 15, '#52677b', 600);
+    label(450, 249, 'THREE TONES', 17, '#52677b', 800);
+    const tones = [
+      { x: 165, mark: 'á', name: 'High tone', detail: 'Acute accent' },
+      { x: 450, mark: 'à', name: 'Low tone', detail: 'Grave accent' },
+      { x: 735, mark: 'a', name: 'Mid tone', detail: 'Usually unmarked' }
+    ];
+    tones.forEach(t => {
+      add('rect', { x: t.x - 112, y: 264, width: 224, height: 65, rx: 11, fill: '#e7f1f8', stroke: '#c5d9e7' });
+      label(t.x, 293, t.mark, 25, '#153c5b', 800);
+      label(t.x, 317, t.name + ' · ' + t.detail, 13, '#52677b', 600);
+    });
+    label(450, 365, 'PRACTISE A POLITE GREETING', 16, '#52677b', 800);
+    const cards = [
+      { x: 24, title: 'Ẹ káàárọ̀', detail: 'Good morning' },
+      { x: 246, title: 'Báwo ni?', detail: 'How are you?' },
+      { x: 468, title: 'Mo wà dáadáa', detail: 'I am fine' },
+      { x: 690, title: 'Ẹ ṣé', detail: 'Thank you' }
+    ];
+    cards.forEach(card => {
+      add('rect', { x: card.x, y: 378, width: 186, height: 50, rx: 10, fill: '#fff0d9', stroke: '#d8c49f' });
+      label(card.x + 93, 399, card.title, 17, '#153c5b', 800);
+      label(card.x + 93, 418, card.detail, 12, '#52677b', 600);
+    });
+    return svg;
+  }
+
   function createIgboAlphabetDiagram() {
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
@@ -834,6 +888,7 @@
     if (diagram.title.startsWith('French greetings:')) card.appendChild(createFrenchGreetingsDiagram());
     if (diagram.title.startsWith('Arabic alphabet and short vowels')) card.appendChild(createArabicAlphabetDiagram());
     if (diagram.title.startsWith('Hausa sentence structure:')) card.appendChild(createHausaSentenceDiagram());
+    if (diagram.title.startsWith('Yoruba alphabet, tones and everyday greetings')) card.appendChild(createYorubaAlphabetDiagram());
     if (diagram.title.startsWith('Igbo alphabet and everyday greetings')) card.appendChild(createIgboAlphabetDiagram());
     if (diagram.title === 'The water cycle') card.appendChild(createWaterCycleDiagram());
     if (diagram.title.startsWith('Double-entry bookkeeping')) card.appendChild(createDoubleEntryDiagram());
