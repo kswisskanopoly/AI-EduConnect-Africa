@@ -70,10 +70,14 @@
   }
 
   function appendInline(parent, source) {
-    const text = String(source || '')
-      .replace(/&#91;|&lbrack;/gi, '[')
-      .replace(/&#93;|&rbrack;/gi, ']')
-      .replace(/\\+([\\*_~#|\x60])/g, '$1');
+    let text = String(source || '');
+    // AI responses may HTML-escape these entities more than once.
+    for (let pass = 0; pass < 3; pass += 1) {
+      text = text
+        .replace(/&(?:amp;)?#91;|&(?:amp;)?lbrack;/gi, '[')
+        .replace(/&(?:amp;)?#93;|&(?:amp;)?rbrack;/gi, ']');
+    }
+    text = text.replace(/\\+([\\*_~#|\x60])/g, '$1');
     const tokenPattern = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(\*\*|__)(.+?)\3|~~(.+?)~~|\*([^*\n]+)\*|_([^_\n]+)_|(\x60)(.+?)\8|\\\((.+?)\\\)|\\\[(.+?)\\\]|\$([^$\n]+)\$/g;
     let last = 0;
     let match;
@@ -219,6 +223,13 @@
           container.appendChild(list);
         }
         const li = document.createElement('li');
+        if (ordered) {
+          // Explicit values preserve numbering when Markdown paragraphs or
+          // nested bullet lists split one logical ordered list into several <ol>s.
+          const ordinal = orderedItemCount + 1;
+          list.setAttribute('start', String(ordinal));
+          li.setAttribute('value', String(ordinal));
+        }
         appendInline(li, item[2]);
         list.appendChild(li);
         if (ordered) orderedItemCount += 1;
