@@ -77,6 +77,12 @@ class FakeAsyncClient:
         assert "not supplied by the parable itself" in prompt
         assert "Levite accurately" in prompt
         assert "For IRS/IRK" in prompt
+        assert "five obligatory daily prayers" in prompt
+        assert "Fajr 2, Dhuhr 4, Asr 4, Maghrib 3 and Isha 4" in prompt
+        assert "rinsing the mouth and nose" in prompt
+        assert "opening Takbir" in prompt
+        assert "final Tashahhud and Taslim" in prompt
+        assert "schools of jurisprudence" in prompt
         assert "For Hausa, French and Arabic" in prompt
         assert "learner choice" in prompt
         return FakeResponse()
