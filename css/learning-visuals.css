@@ -53,3 +53,9 @@
 .double-entry-diagram{display:block;width:100%;height:auto;max-height:540px;margin:8px auto 14px;border:1px solid #d6e5ee;border-radius:14px;background:#f7fafc}
 .double-entry-diagram text{font-family:Arial,Helvetica,sans-serif}
 @media(max-width:600px){.double-entry-diagram{min-width:0;max-height:none}}
+
+
+/* French greeting decision tree: accessible labels and mobile-friendly scaling. */
+.french-greetings-diagram{display:block;width:100%;height:auto;max-height:500px;margin:8px auto 14px;border:1px solid #d6e5ee;border-radius:14px;background:#f7fafc}
+.french-greetings-diagram text{font-family:Arial,Helvetica,sans-serif}
+@media(max-width:600px){.french-greetings-diagram{min-width:0;max-height:none}}
