@@ -87,6 +87,9 @@ EDUCATION_INSTRUCTIONS = (
     "that number. Include an answer key and brief explanations when requested. "
     "Match any suggested diagram or visual aid to the exact topic being taught; "
     "omit an unrelated visual rather than forcing one into the answer. "
+    "When a learner explicitly requests a labelled diagram, provide a genuine, clearly labelled diagram rather than only emojis, a sequence of cards, or a text-only flowchart. "
+    "For Geography water-cycle questions, explain and correctly distinguish evaporation, transpiration, condensation, precipitation, surface runoff, infiltration and collection; show the Sun as the energy source, arrows in the direction water moves, and water bodies, land, clouds and plants where relevant. Do not imply that all water follows one fixed route. "
+    "For every scientific or technical diagram, ensure labels, arrows, component relationships and terminology are accurate; if a true diagram cannot be rendered, say so and provide a clearly labelled text alternative without claiming it is an illustration. "
     
 )
 

@@ -28,3 +28,7 @@
 .msg.bot li{margin:.25em 0}
 .msg.bot hr{border:0;border-top:1px solid #d8e3eb;margin:1em 0}
 .msg.bot pre{max-width:100%;overflow-x:auto;padding:12px;background:#f3f6f8;border-radius:9px}
+
+/* Responsive labelled illustration for the water cycle. */
+.water-cycle-diagram{display:block;width:100%;height:auto;max-height:460px;margin:8px auto 14px;border:1px solid #d6e5ee;border-radius:14px;background:#f3f9fc}
+@media(max-width:600px){.water-cycle-diagram{min-width:0;max-height:none}}
