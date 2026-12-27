@@ -161,7 +161,7 @@ def test_gemini_file_adapter_uses_shared_output_limit_and_discloses_truncation(m
     settings = AISettings(provider="gemini", gemini_api_key="server-side-test-key")
 
     answer = asyncio.run(generate_answer_with_file(
-        "Explain this image.",
+        "Explain photosynthesis.",
         "image/png",
         b"fake-image-bytes",
         settings,
