@@ -100,7 +100,7 @@ The project adopts the following design commitments:
 - Inclusive and accessible learning experiences.
 - Age-appropriate safeguards and special care where children may be involved.
 - Transparency about the source and status of learning content.
-- Security testing before connecting external services.
+- Continue security testing whenever external services, data flows or deployment settings change.
 - No API secrets in browser code or public repository files.
 - Evaluation for accuracy, bias, safety and educational suitability before release.
 
@@ -169,7 +169,7 @@ This project is licensed under the [Apache License, Version 2.0](LICENSE). You m
 
 | Path | Description |
 |---|---|
-| `index.html` | Existing static website and Learning Assistant demo |
+| `index.html` | Public website and live-AI Learning Assistant interface |
 | `README.md` | Project overview and entry point |
 | `SECURITY.md` | Vulnerability reporting and security guidance |
 | `docs/PROJECT_CHARTER.md` | Scope, goals, stakeholders and governance |
