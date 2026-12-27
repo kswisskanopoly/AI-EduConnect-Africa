@@ -53,6 +53,10 @@ class FakeAsyncClient:
         assert "free, freemium, or paid resources" in prompt
         assert "Distinguish established facts, uncertainty, interpretations, and opinions" in prompt
         assert "necessary and proportionate safeguards" in prompt
+        assert "law, engineering, insurance, business, finance" in prompt
+        assert "substantive general educational explanations" in prompt
+        assert "relevant jurisdiction, date, technical standard, or policy context" in prompt
+        assert "ordinary learning or discussion" in prompt
         assert "NH₃(aq)" in prompt
         assert "Section 24" in prompt
         assert "Chapter IV" in prompt
