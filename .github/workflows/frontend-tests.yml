@@ -1,0 +1,39 @@
+name: Frontend checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "learning-hub.html"
+      - "index.html"
+      - "js/**"
+      - "css/**"
+      - "tests/**"
+      - ".github/workflows/frontend-tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "learning-hub.html"
+      - "index.html"
+      - "js/**"
+      - "css/**"
+      - "tests/**"
+      - ".github/workflows/frontend-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend-tests:
+    name: Frontend catalogue and asset tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Run frontend regression tests
+        run: python -m unittest discover -s tests -v
