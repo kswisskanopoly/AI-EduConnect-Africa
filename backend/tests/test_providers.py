@@ -74,7 +74,7 @@ class FakeAsyncClient:
         assert "Parable of the Good Samaritan" in prompt
         assert "Luke 10:25–37" in prompt
         assert "go and do likewise" in prompt.lower()
-        assert "not a stated fact" in prompt
+        assert "not supplied by the parable itself" in prompt
         assert "Levite accurately" in prompt
         assert "For IRS/IRK" in prompt
         assert "For Hausa, French and Arabic" in prompt
