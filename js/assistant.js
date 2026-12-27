@@ -30,7 +30,7 @@
       .replace(/\^([0-9+-])/g, (_, part) => script(part, sup))
       .replace(/\\rightarrow|\\to/g, '→')
       .replace(/\\left|\\right/g, '')
-      .replace(/\\times/g, '×').replace(/\\cdot/g, '·')
+      .replace(/\\times/g, '×').replace(/\\cdots/g, '…').replace(/\\cdot/g, '·')
       .replace(/\\leq/g, '≤').replace(/\\geq/g, '≥')
       .replace(/\\approx/g, '≈').replace(/\\pi/g, 'π')
       .replace(/\\div/g, '÷').replace(/\\pm/g, '±').replace(/\\neq|\\ne/g, '≠')
@@ -38,10 +38,10 @@
       .replace(/\\alpha/g, 'α').replace(/\\beta/g, 'β').replace(/\\gamma/g, 'γ')
       .replace(/\\theta/g, 'θ').replace(/\\Delta/g, 'Δ').replace(/\\lambda/g, 'λ')
       .replace(/\\mu/g, 'μ').replace(/\\sigma/g, 'σ').replace(/\\omega/g, 'ω')
-      .replace(/\\cdots|\\dots/g, '…')
+      .replace(/\\dots/g, '…')
       .replace(/\\(?:begin|end)\{(?:aligned|align\*?|gathered|cases)\}/g, '')
       .replace(/\\\\/g, '  ')
-      .replace(/\\quad|\\qquad/g, '   ')
+      .replace(/\\qquad|\\quad/g, '   ')
       .replace(/\\degree/g, '°').replace(/\\,/g, ' ')
       .replace(/[{}]/g, '');
   }
