@@ -239,6 +239,7 @@
     { keys: ['french greetings','basic french greetings','bonjour','bonsoir','comment allez-vous','comment allez vous','salut','french pronunciation'], title: 'French greetings: choose the right expression', subtitle: 'Daytime and evening greetings, with polite and informal ways to continue the conversation', note: 'Bonjour and bonsoir work in both polite and familiar situations. Salut is informal. The time boundary is contextual; use bonsoir when greeting someone in the evening.', steps: [['☀️','Daytime','Start with Bonjour.'],['🌙','Evening','Start with Bonsoir.'],['🤝','Polite / unfamiliar','Use Comment allez-vous ?'],['😊','Friend / familiar','Use Salut ! or Ça va ?'],['👋','Leaving','Use Au revoir.']] },
     { keys: ['arabic alphabet','arabic letters','harakat','fatḥah','fathah','kasrah','dammah','ḍammah','sukun','sukūn','short vowels in arabic','arabic short vowels'], title: 'Arabic alphabet and short vowels · الحروف والحركات', subtitle: 'Read from right to left; see how fatḥah, kasrah and ḍammah sit around ب', note: 'Arabic letters change shape with their joining position. ا د ذ ر ز و do not join to a following letter on their left. The vowel marks shown here are short vowels; long-vowel letters are a separate spelling pattern.', steps: [['ا ب ت ث','Alphabet','The 28 basic letters are read from right to left.'],['بَ','Fatḥah','A short /a/ sound; the mark is above ب.'],['بِ','Kasrah','A short /i/ sound; the mark is below ب.'],['بُ','Ḍammah','A short /u/ sound; the mark is above ب.'],['بْ','Sukūn','No short vowel follows the consonant.']] },
     { keys: ['hausa grammar','hausa language','hausa sentence','hausa comprehension','karatun hausa','harshe'], title: 'Hausa sentence structure: subject, action and object', subtitle: 'A beginner example using the present/continuous form', note: 'Hausa subject-aspect forms vary by person and tense. This diagram illustrates one common beginner pattern, not every Hausa sentence structure.', steps: [['👤','Tana','She is · subject + aspect'],['🏃','shan','Drinking · verb phrase'],['💧','ruwa','Water · object']] },
+    { keys: ['igbo alphabet','igbo letters','igbo language','igbo greetings','igbo pronunciation','asusu igbo','asụsụ igbo','nde wo','ndewo'], title: 'Igbo alphabet and everyday greetings', subtitle: 'Preserve Igbo letters and practise a short, respectful greeting exchange', note: 'The standard teaching alphabet is commonly presented with 36 letters. Dialect, tone and greeting usage can vary; tone marks are useful for learning even when omitted in ordinary writing.', steps: [['A–Z + digraphs','Alphabet','Notice Ị, Ọ, Ụ, Ṅ and consonant digraphs such as CH, GB, KP and NW.'],['Ndewo','Hello','A common greeting; usage varies with context and dialect.'],['Kedu?','How are you? / What?','Meaning depends on the conversation.'],['Ọ dị m mma.','I am fine.','A common response; practise the sounds and tone.'],['Daalụ · Biko','Thank you · Please','Use polite expressions in context.']] },
     { keys: ['salah','as-salah','five daily prayers','daily prayers','rak\'ah','rakah','wudhu','wudu','prayer in islam'], title: 'Salah: one rak\'ah and completion of prayer', subtitle: 'The opening Takbir, prayer postures, and the final sitting and Taslim', note: 'This diagram separates the stages of one rak\'ah from the final Tashahhud and Taslim of the complete prayer. Some details of practice differ among Islamic schools of jurisprudence.', steps: [['☝️','Opening Takbir','Begin the prayer by saying Allahu Akbar'],['🧍','Qiyam','Stand and recite the Qur\'an'],['🙇','Ruku','Bow and glorify Allah'],['🧍','I\'tidal','Stand upright after bowing'],['🤲','First Sujud','Prostrate'],['🧎','Jalsah','Sit between the two prostrations'],['🤲','Second Sujud','Prostrate again; one rak\'ah is completed'],['📿','Continue prayer','Repeat the required units; sit for Tashahhud as appropriate'],['🕊️','Final Tashahhud & Taslim','At the end, sit for Tashahhud and conclude with Taslim']] },
     { keys: ['photosynthesis'], title: 'Photosynthesis', subtitle: 'How plants use light energy to make food', note: 'Simplified process diagram; the light-dependent and light-independent reactions involve additional steps.', steps: [['☀️','Sunlight','Energy from the Sun'],['💧','Water + carbon dioxide','Water enters roots; carbon dioxide enters leaves'],['🌿','Green leaf','Chlorophyll captures light energy'],['🍃','Glucose + oxygen','The plant makes glucose and releases oxygen']] },
     { keys: ['water cycle','hydrologic cycle'], title: 'The water cycle', subtitle: 'Water moves continuously through the environment', note: 'The cycle is continuous; water can move through several pathways.', steps: [['☀️','Sun heats water','Energy causes evaporation'],['☁️','Condensation','Water vapour cools into tiny droplets'],['🌧️','Precipitation','Water falls as rain, snow or hail'],['🌊','Collection','Water gathers in rivers, lakes and oceans']] },
@@ -728,6 +729,47 @@
     return svg;
   }
 
+  function createIgboAlphabetDiagram() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 900 470');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Igbo language learning diagram showing the commonly taught 36-letter alphabet, special letters Ị Ọ Ụ Ṅ, and a short greeting exchange: Ndewo, Kedu, Ọ dị m mma, Daalụ.');
+    svg.classList.add('igbo-alphabet-diagram');
+    const add = (tag, attrs, value) => {
+      const node = document.createElementNS(ns, tag);
+      Object.entries(attrs || {}).forEach(([key, val]) => node.setAttribute(key, val));
+      if (value !== undefined) node.textContent = value;
+      svg.appendChild(node);
+      return node;
+    };
+    const label = (x, y, value, size = 19, fill = '#153c5b', weight = 700) =>
+      add('text', { x, y, 'text-anchor': 'middle', 'font-size': size, fill, 'font-weight': weight }, value);
+    add('rect', { x: 0, y: 0, width: 900, height: 470, rx: 18, fill: '#f5f9fc' });
+    label(450, 38, 'IGBO · ASỤ̀SỤ̀ ÌGBÒ', 23, '#153c5b', 800);
+    label(450, 70, 'Commonly taught 36-letter alphabet', 17, '#52677b', 700);
+    const letters = ['A','B','CH','D','E','F','G','GB','GH','GW','H','I','Ị','J','K','KP','KW','L','M','N','Ṅ','NW','NY','O','Ọ','P','R','S','SH','T','U','Ụ','V','W','Y','Z'];
+    letters.forEach((letter, index) => {
+      const col = index % 9, row = Math.floor(index / 9);
+      const x = 30 + col * 94, y = 94 + row * 55;
+      add('rect', { x, y, width: 78, height: 40, rx: 8, fill: ['Ị','Ọ','Ụ','Ṅ'].includes(letter) ? '#fff0d9' : '#e7f1f8', stroke: ['Ị','Ọ','Ụ','Ṅ'].includes(letter) ? '#c88928' : '#c5d9e7' });
+      label(x + 39, y + 27, letter, 20, '#153c5b', 800);
+    });
+    label(450, 342, 'PRACTISE A SHORT GREETING', 17, '#52677b', 800);
+    const cards = [
+      { x: 28, title: 'Ndewo', detail: 'Hello', fill: '#e5f2fb' },
+      { x: 250, title: 'Kedu?', detail: 'How are you? / What?', fill: '#fff0d9' },
+      { x: 472, title: 'Ọ dị m mma.', detail: 'I am fine.', fill: '#e7f4e9' },
+      { x: 694, title: 'Daalụ', detail: 'Thank you', fill: '#f0eafb' }
+    ];
+    cards.forEach(card => {
+      add('rect', { x: card.x, y: 360, width: 178, height: 82, rx: 12, fill: card.fill, stroke: '#c5d9e7', 'stroke-width': 1.5 });
+      label(card.x + 89, 391, card.title, 20, '#153c5b', 800);
+      label(card.x + 89, 419, card.detail, 13, '#52677b', 600);
+    });
+    return svg;
+  }
+
   function createWaterCycleDiagram() {
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
@@ -792,6 +834,7 @@
     if (diagram.title.startsWith('French greetings:')) card.appendChild(createFrenchGreetingsDiagram());
     if (diagram.title.startsWith('Arabic alphabet and short vowels')) card.appendChild(createArabicAlphabetDiagram());
     if (diagram.title.startsWith('Hausa sentence structure:')) card.appendChild(createHausaSentenceDiagram());
+    if (diagram.title.startsWith('Igbo alphabet and everyday greetings')) card.appendChild(createIgboAlphabetDiagram());
     if (diagram.title === 'The water cycle') card.appendChild(createWaterCycleDiagram());
     if (diagram.title.startsWith('Double-entry bookkeeping')) card.appendChild(createDoubleEntryDiagram());
     if (diagram.title === 'The five principles of democracy') card.appendChild(createDemocracyDiagram());
