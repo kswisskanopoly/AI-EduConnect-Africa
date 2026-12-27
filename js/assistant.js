@@ -233,6 +233,7 @@
   }
 
   const VISUAL_DIAGRAMS = [
+    { keys: ['parable of the good samaritan','good samaritan','luke 10:25','luke 10:37'], title: 'The Good Samaritan · showing mercy in action', subtitle: 'Luke 10:25–37 · from seeing a person in need to giving practical care', note: 'The parable does not explain why the priest or Levite passed by. Any suggested reason, such as fear or ritual concerns, is an interpretation rather than a stated fact.', steps: [['📍','Jerusalem → Jericho','A traveller is attacked and left badly injured beside the road.'],['🚶','Priest passes by','He sees the injured traveller but goes past on the other side.'],['🚶','Levite passes by','He also sees the traveller and passes on the other side.'],['❤️','Samaritan shows compassion','He stops, treats the wounds, places the man on his animal and takes him to an inn.'],['🏠','Care is continued','He pays the innkeeper and promises to cover further costs.'],['🤝','Jesus’ lesson','The true neighbour is the one who shows mercy: “Go and do likewise.”']] },
     { keys: ['acids, bases and salts','acids bases and salts','acid base','acids and bases','neutralisation','neutralization','ph scale'], title: 'The pH scale and neutralisation', subtitle: 'Acids and bases can react to form salt and water', note: 'At about 25°C, pH below 7 is acidic, pH 7 is neutral and pH above 7 is alkaline. Never taste or touch laboratory chemicals.', steps: [['🍋','Acid','pH below 7; turns blue litmus red'],['🧪','Base / alkali','A base accepts H⁺ or produces OH⁻ in water'],['⚖️','Neutralisation','An acid reacts with a base'],['💧','Salt + water','Typical products of acid–base neutralisation']] },
 
     { keys: ['photosynthesis'], title: 'Photosynthesis', subtitle: 'How plants use light energy to make food', note: 'Simplified process diagram; the light-dependent and light-independent reactions involve additional steps.', steps: [['☀️','Sunlight','Energy from the Sun'],['💧','Water + carbon dioxide','Water enters roots; carbon dioxide enters leaves'],['🌿','Green leaf','Chlorophyll captures light energy'],['🍃','Glucose + oxygen','The plant makes glucose and releases oxygen']] },
@@ -311,6 +312,44 @@
     label(450, 466, 'HOW TO ANALYSE A DEVICE', 18, '#153c5b', 800);
     multiline(450, 494, ['1. Identify the exact word, phrase or pattern.', '2. Name the device and explain its effect in this particular context.', '3. Support your interpretation with a quotation or precise textual reference.'], 14, '#52677b', 600, 21);
     label(450, 570, 'A device does not always create imagery: effects may include sound, rhythm, emphasis, mood or irony.', 12.5, '#52677b', 600);
+    return svg;
+  }
+
+  function createGoodSamaritanDiagram() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 900 430');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Good Samaritan parable diagram: on the road from Jerusalem to Jericho, a traveller is attacked and left injured. A priest and a Levite pass by. A Samaritan stops, treats the wounds, takes the traveller to an inn and pays for continued care. Jesus teaches, Go and do likewise.');
+    svg.classList.add('good-samaritan-diagram');
+    const add = (tag, attrs, value) => {
+      const node = document.createElementNS(ns, tag);
+      Object.entries(attrs || {}).forEach(([key, val]) => node.setAttribute(key, val));
+      if (value !== undefined) node.textContent = value;
+      svg.appendChild(node);
+      return node;
+    };
+    const label = (x, y, value, size = 16, fill = '#153c5b', weight = 700) => add('text', { x, y, 'text-anchor': 'middle', 'font-size': size, fill, 'font-weight': weight }, value);
+    const box = (x, y, w, h, title, detail, fill) => {
+      add('rect', { x, y, width: w, height: h, rx: 13, fill, stroke: '#9fb4c3', 'stroke-width': 2 });
+      label(x + w / 2, y + 29, title, 16, '#153c5b', 800);
+      label(x + w / 2, y + 54, detail, 12.5, '#52677b', 600);
+    };
+    add('rect', { x: 0, y: 0, width: 900, height: 430, rx: 16, fill: '#f7fafc' });
+    box(30, 28, 190, 72, 'JERUSALEM', 'Journey begins', '#e7f1fa');
+    box(680, 28, 190, 72, 'JERICHO', 'Destination', '#e7f1fa');
+    add('path', { d: 'M220 64 C340 30 540 100 680 64', fill: 'none', stroke: '#c49a62', 'stroke-width': 15, 'stroke-linecap': 'round' });
+    label(450, 35, 'ROAD FROM JERUSALEM TO JERICHO', 13, '#79552e', 800);
+    box(28, 145, 190, 86, 'INJURED TRAVELLER', 'Robbed and left badly hurt', '#fde9e7');
+    box(250, 145, 185, 86, 'PRIEST', 'Sees him · passes by', '#fff2d8');
+    box(465, 145, 185, 86, 'LEVITE', 'Sees him · passes by', '#fff2d8');
+    box(680, 145, 190, 86, 'SAMARITAN', 'Sees him · feels compassion', '#e4f4eb');
+    add('path', { d: 'M218 188 L245 188 M435 188 L460 188 M650 188 L675 188', fill: 'none', stroke: '#7892a5', 'stroke-width': 2.5, 'stroke-linecap': 'round' });
+    add('path', { d: 'M665 180 L677 188 L665 196', fill: 'none', stroke: '#7892a5', 'stroke-width': 2.5 });
+    box(115, 280, 300, 78, 'PRACTICAL HELP', 'Bandages · oil and wine · own transport', '#e7f1fa');
+    box(485, 280, 300, 78, 'CONTINUED CARE', 'Takes him to an inn · pays · promises more', '#e4f4eb');
+    add('path', { d: 'M775 232 L775 260 L635 260 L635 275 M775 260 L265 260 L265 275', fill: 'none', stroke: '#168477', 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    label(450, 398, 'JESUS’ INSTRUCTION: “GO AND DO LIKEWISE” · SHOW MERCY THROUGH ACTION', 16, '#153c5b', 800);
     return svg;
   }
 
@@ -579,6 +618,7 @@
     subtitle.textContent = diagram.subtitle;
     heading.append(eyebrow, title, subtitle);
     card.appendChild(heading);
+    if (diagram.title === 'The Good Samaritan · showing mercy in action') card.appendChild(createGoodSamaritanDiagram());
     if (diagram.title === 'Literary devices and their effects') card.appendChild(createLiteraryDevicesDiagram());
     if (diagram.title === 'Home trade and foreign trade') card.appendChild(createTradeDiagram());
     if (diagram.title === 'The water cycle') card.appendChild(createWaterCycleDiagram());
