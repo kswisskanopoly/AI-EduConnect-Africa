@@ -9,6 +9,7 @@ from app.providers import (
     ProviderTimeout,
     ProviderUnavailable,
     _generate_gemini_answer,
+    generate_answer_with_file,
 )
 from app.settings import AISettings
 
@@ -149,6 +150,23 @@ def test_gemini_adapter_discloses_max_token_truncation(monkeypatch):
     answer = asyncio.run(_generate_gemini_answer("Explain photosynthesis.", settings))
 
     assert answer.startswith("Photosynthesis uses sunlight. Plants make sugars.")
+    assert "may be incomplete" in answer
+    assert "Ask me to continue" in answer
+
+
+
+
+def test_gemini_file_adapter_uses_shared_output_limit_and_discloses_truncation(monkeypatch):
+    monkeypatch.setattr("app.providers.httpx.AsyncClient", TruncatedAsyncClient)
+    settings = AISettings(provider="gemini", gemini_api_key="server-side-test-key")
+
+    answer = asyncio.run(generate_answer_with_file(
+        "Explain photosynthesis.",
+        "image/png",
+        b"fake-image-bytes",
+        settings,
+    ))
+
     assert "may be incomplete" in answer
     assert "Ask me to continue" in answer
 
