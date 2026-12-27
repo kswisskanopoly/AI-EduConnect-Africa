@@ -58,7 +58,7 @@ class FakeAsyncClient:
         assert "Hausa, French and Arabic" in prompt
         assert "right-to-left" in prompt
         assert "For beginner greeting and pronunciation lessons" in prompt
-        assert "Salut is informal" in prompt
+        assert "Salut (informal hi/bye)" in prompt
         assert "nasal vowel /ɔ̃/" in prompt
         assert "liaison /t/" in prompt
         assert "genuine visual decision tree" in prompt
