@@ -21,19 +21,19 @@
     const sup = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻','=':'⁼','(':'⁽',')':'⁾','n':'ⁿ','i':'ⁱ' };
     const script = (text, map) => Array.from(text).map(char => map[char] || char).join('');
     return String(value || '')
-      .replace(/\\\\(?:text|mathrm|mathbf)\\{([^{}]*)\\}/g, '$1')
-      .replace(/\\\\frac\\{([^{}]+)\\}\\{([^{}]+)\\}/g, '$1/$2')
-      .replace(/\\\\sqrt\\{([^{}]+)\\}/g, '√($1)')
+      .replace(/\\(?:text|mathrm|mathbf)\\{([^{}]*)\\}/g, '$1')
+      .replace(/\\frac\\{([^{}]+)\\}\\{([^{}]+)\\}/g, '$1/$2')
+      .replace(/\\sqrt\\{([^{}]+)\\}/g, '√($1)')
       .replace(/_\\{([^{}]+)\\}/g, (_, part) => script(part, sub))
       .replace(/\\^\\{([^{}]+)\\}/g, (_, part) => script(part, sup))
       .replace(/_([0-9a-z])/gi, (_, part) => script(part, sub))
       .replace(/\\^([0-9+-])/g, (_, part) => script(part, sup))
-      .replace(/\\\\rightarrow|\\\\to/g, '→')
-      .replace(/\\\\left|\\\\right/g, '')
-      .replace(/\\\\times/g, '×').replace(/\\\\cdot/g, '·')
-      .replace(/\\\\leq/g, '≤').replace(/\\\\geq/g, '≥')
-      .replace(/\\\\approx/g, '≈').replace(/\\\\pi/g, 'π')
-      .replace(/\\\\degree/g, '°').replace(/\\\\,/g, ' ')
+      .replace(/\\rightarrow|\\to/g, '→')
+      .replace(/\\left|\\right/g, '')
+      .replace(/\\times/g, '×').replace(/\\cdot/g, '·')
+      .replace(/\\leq/g, '≤').replace(/\\geq/g, '≥')
+      .replace(/\\approx/g, '≈').replace(/\\pi/g, 'π')
+      .replace(/\\degree/g, '°').replace(/\\,/g, ' ')
       .replace(/[{}]/g, '');
   }
 
@@ -99,7 +99,7 @@
       headerCells.forEach((cell, index) => {
         const th = document.createElement('th');
         const alignment = (separatorCells[index] || '').trim();
-        th.style.textAlign = alignment.startsWith(':') && alignment.endsWith(':') ? 'center' : alignment.endsWith(':') ? 'right' : 'left';
+        th.classList.add(alignment.startsWith(':') && alignment.endsWith(':') ? 'align-center' : alignment.endsWith(':') ? 'align-right' : 'align-left');
         appendInline(th, cell);
         headRow.appendChild(th);
       });
