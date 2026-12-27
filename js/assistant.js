@@ -388,7 +388,10 @@
     const subtitle = document.createElement('p');
     subtitle.textContent = diagram.subtitle;
     heading.append(eyebrow, title, subtitle);
-    card.appendChild(heading);\n    if (diagram.title === 'The water cycle') card.appendChild(createWaterCycleDiagram());\n    if (diagram.title.startsWith('Orthographic projection')) card.appendChild(createOrthographicDiagram());\n    if (diagram.title.startsWith('Demand and supply')) card.appendChild(createDemandSupplyDiagram());
+    card.appendChild(heading);
+    if (diagram.title === 'The water cycle') card.appendChild(createWaterCycleDiagram());
+    if (diagram.title.startsWith('Orthographic projection')) card.appendChild(createOrthographicDiagram());
+    if (diagram.title.startsWith('Demand and supply')) card.appendChild(createDemandSupplyDiagram());
     const flow = document.createElement('div');
     flow.className = 'diagram-flow';
     diagram.steps.forEach((step, index) => {
