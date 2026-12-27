@@ -21,13 +21,13 @@
     const sup = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻','=':'⁼','(':'⁽',')':'⁾','n':'ⁿ','i':'ⁱ' };
     const script = (text, map) => Array.from(text).map(char => map[char] || char).join('');
     return String(value || '')
-      .replace(/\\(?:text|mathrm|mathbf)\\{([^{}]*)\\}/g, '$1')
-      .replace(/\\frac\\{([^{}]+)\\}\\{([^{}]+)\\}/g, '$1/$2')
-      .replace(/\\sqrt\\{([^{}]+)\\}/g, '√($1)')
-      .replace(/_\\{([^{}]+)\\}/g, (_, part) => script(part, sub))
-      .replace(/\\^\\{([^{}]+)\\}/g, (_, part) => script(part, sup))
+      .replace(/\\(?:text|mathrm|mathbf)\{([^{}]*)\}/g, '$1')
+      .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '$1/$2')
+      .replace(/\\sqrt\{([^{}]+)\}/g, '√($1)')
+      .replace(/_\{([^{}]+)\}/g, (_, part) => script(part, sub))
+      .replace(/\^\{([^{}]+)\}/g, (_, part) => script(part, sup))
       .replace(/_([0-9a-z])/gi, (_, part) => script(part, sub))
-      .replace(/\\^([0-9+-])/g, (_, part) => script(part, sup))
+      .replace(/\^([0-9+-])/g, (_, part) => script(part, sup))
       .replace(/\\rightarrow|\\to/g, '→')
       .replace(/\\left|\\right/g, '')
       .replace(/\\times/g, '×').replace(/\\cdot/g, '·')
@@ -38,8 +38,8 @@
   }
 
   function appendInline(parent, source) {
-    const text = String(source || '').replace(/\\\\+([\\\\*_~`#|])/g, '$1');
-    const tokenPattern = /(\\*\\*|__)(.+?)\\1|~~(.+?)~~|\\*([^*\\n]+)\\*|_([^_\\n]+)_|`([^`]+)`|\\\\\\((.+?)\\\\\\)|\\\\\\[(.+?)\\\\\\]|\\$([^$\\n]+)\\$/g;
+    const text = String(source || '').replace(/\\+([\\*_~#|\x60])/g, '$1');
+    const tokenPattern = /(\*\*|__)(.+?)\1|~~(.+?)~~|\*([^*\n]+)\*|_([^_\n]+)_|(\x60)(.+?)\6|\\\((.+?)\\\)|\\\[(.+?)\\\]|\$([^$\n]+)\$/g;
     let last = 0;
     let match;
     while ((match = tokenPattern.exec(text)) !== null) {
@@ -49,12 +49,12 @@
       if (match[2]) { node = document.createElement('strong'); value = match[2]; }
       else if (match[3]) { node = document.createElement('del'); value = match[3]; }
       else if (match[4] || match[5]) { node = document.createElement('em'); value = match[4] || match[5]; }
-      else if (match[6]) { node = document.createElement('code'); value = match[6]; }
+      else if (match[7]) { node = document.createElement('code'); value = match[7]; }
       else {
         node = document.createElement('span');
         node.className = 'math-expression';
         node.setAttribute('aria-label', 'Mathematical expression');
-        value = formatMath(match[7] || match[8] || match[9] || '');
+        value = formatMath(match[8] || match[9] || match[10] || '');
       }
       node.textContent = value;
       parent.appendChild(node);
@@ -65,8 +65,8 @@
 
   function renderMarkdown(container, markdown) {
     container.replaceChildren();
-    const source = String(markdown || '').replace(/\\r\\n?/g, '\\n');
-    const lines = source.split('\\n');
+    const source = String(markdown || '').replace(/\r\n?/g, '\n');
+    const lines = source.split('\n');
     let paragraph = [];
     let list = null;
     let codeBlock = null;
@@ -81,10 +81,10 @@
     function closeList() { list = null; }
     function flushTextBlocks() { flushParagraph(); closeList(); }
     function splitTableRow(line) {
-      return line.trim().replace(/^\\|/, '').replace(/\\|$/, '').split('|').map(cell => cell.trim().replace(/\\\\\\|/g, '|'));
+      return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(cell => cell.trim().replace(/\\\|/g, '|'));
     }
     function isTableSeparator(line) {
-      return /^\\|?\\s*:?-{3,}:?\\s*(\\|\\s*:?-{3,}:?\\s*)+\\|?$/.test(line.trim());
+      return /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(line.trim());
     }
     function appendTable(start) {
       flushTextBlocks();
@@ -127,7 +127,7 @@
     for (let i = 0; i < lines.length; i += 1) {
       const rawLine = lines[i];
       const line = rawLine.trim();
-      if (line.startsWith('```')) {
+      if (line.startsWith('\x60\x60\x60')) {
         flushTextBlocks();
         if (codeBlock) { container.appendChild(codeBlock); codeBlock = null; }
         else {
@@ -137,15 +137,15 @@
         continue;
       }
       if (codeBlock) {
-        codeBlock.firstChild.appendChild(document.createTextNode(rawLine + '\\n'));
+        codeBlock.firstChild.appendChild(document.createTextNode(rawLine + '\n'));
         continue;
       }
       if (!line) { flushTextBlocks(); continue; }
       if (i + 1 < lines.length && line.includes('|') && isTableSeparator(lines[i + 1])) {
-        i = appendTable(i + 0);
+        i = appendTable(i);
         continue;
       }
-      const heading = line.match(/^(#{1,6})\\s+(.+)$/);
+      const heading = line.match(/^(#{1,6})\s+(.+)$/);
       if (heading) {
         flushTextBlocks();
         const h = document.createElement('h' + heading[1].length);
@@ -153,15 +153,15 @@
         container.appendChild(h);
         continue;
       }
-      if (/^(---+|\\*\\s*\\*\\s*\\*|___+)$/.test(line)) {
+      if (/^(---+|\*\s*\*\s*\*|___+)$/.test(line)) {
         flushTextBlocks();
         container.appendChild(document.createElement('hr'));
         continue;
       }
-      const item = line.match(/^([-*+]\\s+|\\d+[.)]\\s+)(.+)$/);
+      const item = line.match(/^([-*+]\s+|\d+[.)]\s+)(.+)$/);
       if (item) {
         flushParagraph();
-        const ordered = /^\\d/.test(item[1]);
+        const ordered = /^\d/.test(item[1]);
         if (!list || list.tagName.toLowerCase() !== (ordered ? 'ol' : 'ul')) {
           closeList();
           list = document.createElement(ordered ? 'ol' : 'ul');
