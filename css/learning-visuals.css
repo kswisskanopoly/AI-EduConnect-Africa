@@ -59,3 +59,9 @@
 .french-greetings-diagram{display:block;width:100%;height:auto;max-height:500px;margin:8px auto 14px;border:1px solid #d6e5ee;border-radius:14px;background:#f7fafc}
 .french-greetings-diagram text{font-family:Arial,Helvetica,sans-serif}
 @media(max-width:600px){.french-greetings-diagram{min-width:0;max-height:none}}
+
+
+/* Arabic alphabet and harakat: right-to-left script with labelled vowel placement. */
+.arabic-alphabet-diagram{display:block;width:100%;height:auto;max-height:560px;margin:8px auto 14px;border:1px solid #d6e5ee;border-radius:14px;background:#f5f9fc}
+.arabic-alphabet-diagram text{font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif}
+@media(max-width:600px){.arabic-alphabet-diagram{min-width:0;max-height:none}}
