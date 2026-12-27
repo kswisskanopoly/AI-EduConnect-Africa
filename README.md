@@ -191,7 +191,7 @@ The current prototype has no build step or package installation requirement.
    git clone https://github.com/kswisskanopoly/AI-EduConnect-Africa.git
    cd AI-EduConnect-Africa
    ```
-2. Open `index.html` in a modern web browser, or serve the folder with a local static web server.
+2. Serve the folder with a local static web server and open the local URL. The live API only allows explicitly configured browser origins, so local chat requests will not work unless the backend CORS allowlist is deliberately updated for that local origin. Do not expose or change provider secrets to run the static frontend.
 3. Test the sample Learning Assistant questions and responsive layout.
 
 Do not enter personal, private, financial, educational-record, health or other sensitive information into the live assistant. Questions and supported uploads are sent to the configured AI provider through the backend; review the provider's current data-processing terms before use.
