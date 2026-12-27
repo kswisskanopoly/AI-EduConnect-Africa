@@ -250,6 +250,46 @@
     { keys: ['respiratory system','human breathing'], title: 'The respiratory system', subtitle: 'Air travels through passages to the lungs', note: 'Gas exchange occurs in tiny air sacs called alveoli.', steps: [['👃','Nose / mouth','Air enters the body'],['↘️','Trachea','Air passes down the windpipe'],['🌿','Bronchi','Air moves into each lung'],['🫁','Alveoli','Oxygen enters blood; carbon dioxide leaves']] }
   ];
 
+  function createWaterCycleDiagram() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 760 430');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Labelled water cycle diagram showing evaporation, transpiration, condensation, precipitation, infiltration, runoff and collection.');
+    svg.classList.add('water-cycle-diagram');
+    const add = (tag, attrs, value) => {
+      const node = document.createElementNS(ns, tag);
+      Object.entries(attrs || {}).forEach(([key, val]) => node.setAttribute(key, val));
+      if (value) node.textContent = value;
+      svg.appendChild(node); return node;
+    };
+    const label = (x,y,value,size=17,weight=700,fill='#153c5b') => add('text',{x,y,'text-anchor':'middle','font-size':size,'font-weight':weight,fill},value);
+    const arrow = (d,color='#168b91') => add('path',{d,fill:'none',stroke:color,'stroke-width':4,'stroke-linecap':'round','stroke-linejoin':'round','marker-end':'url(#water-arrow)'});
+    const defs=document.createElementNS(ns,'defs'), marker=document.createElementNS(ns,'marker');
+    marker.setAttribute('id','water-arrow'); marker.setAttribute('viewBox','0 0 10 10'); marker.setAttribute('refX','8'); marker.setAttribute('refY','5'); marker.setAttribute('markerWidth','7'); marker.setAttribute('markerHeight','7'); marker.setAttribute('orient','auto-start-reverse');
+    const tip=document.createElementNS(ns,'path'); tip.setAttribute('d','M 0 0 L 10 5 L 0 10 z'); tip.setAttribute('fill','#168b91'); marker.appendChild(tip); defs.appendChild(marker); svg.appendChild(defs);
+    add('rect',{x:0,y:0,width:760,height:430,rx:18,fill:'#f3f9fc'});
+    add('circle',{cx:95,cy:78,r:34,fill:'#f5bd45'});
+    for(let a=0;a<8;a+=1){const angle=a*Math.PI/4;add('line',{x1:95+Math.cos(angle)*43,y1:78+Math.sin(angle)*43,x2:95+Math.cos(angle)*56,y2:78+Math.sin(angle)*56,stroke:'#e7a72e','stroke-width':4,'stroke-linecap':'round'});}
+    label(95,137,'Sun heats water',16);
+    add('circle',{cx:340,cy:102,r:34,fill:'#dceaf2'}); add('circle',{cx:378,cy:83,r:43,fill:'#dceaf2'}); add('circle',{cx:420,cy:104,r:31,fill:'#dceaf2'}); add('rect',{x:326,y:101,width:109,height:33,rx:16,fill:'#dceaf2'});
+    label(380,158,'Condensation',18); label(380,180,'Clouds form',14,500,'#52677b');
+    add('path',{d:'M0 300 Q120 250 235 293 T470 285 L470 430 L0 430Z',fill:'#b9d99a'});
+    add('path',{d:'M430 300 Q535 250 620 292 L760 280 L760 430 L430 430Z',fill:'#b9d99a'});
+    add('path',{d:'M0 348 Q130 322 260 350 T520 345 Q650 318 760 345 L760 430 L0 430Z',fill:'#75c7df'});
+    add('path',{d:'M0 348 Q130 322 260 350 T520 345 Q650 318 760 345',fill:'none',stroke:'#2489b3','stroke-width':4});
+    add('path',{d:'M520 293 L585 190 L650 293Z',fill:'#9bb6a1'}); add('path',{d:'M585 190 L603 218 L570 218Z',fill:'#fff'});
+    add('rect',{x:165,y:255,width:15,height:55,rx:5,fill:'#8b603d'}); add('circle',{cx:172,cy:242,r:30,fill:'#4c9b68'}); label(172,205,'Plant',15);
+    label(140,390,'Ocean / lake',17); label(575,390,'Collection',17);
+    arrow('M115 310 Q90 230 135 170 Q165 125 205 115'); label(135,235,'Evaporation',17);
+    arrow('M190 242 Q220 180 260 150 Q292 127 315 121'); label(238,202,'Transpiration',15);
+    arrow('M450 150 Q500 190 530 255'); label(548,210,'Precipitation',17); label(548,231,'Rain / snow / hail',13,500,'#52677b');
+    arrow('M520 300 Q430 365 300 350'); label(407,327,'Surface runoff',15);
+    arrow('M655 302 Q690 335 690 365','#8a6bb3'); label(680,280,'Infiltration',15,700,'#684c91'); label(680,300,'Into the soil',13,500,'#684c91');
+    label(380,415,'Water returns to water bodies and the cycle continues',14,600,'#153c5b');
+    return svg;
+  }
+
   function appendVisualAid(container, context) {
     const text = String(context || '').toLowerCase();
     const diagram = VISUAL_DIAGRAMS.find(item => item.keys.some(key => text.includes(key)));
@@ -266,6 +306,7 @@
     const subtitle = document.createElement('p');
     subtitle.textContent = diagram.subtitle;
     heading.append(eyebrow, title, subtitle);
+    if (diagram.title === 'The water cycle') card.appendChild(createWaterCycleDiagram());
     const flow = document.createElement('div');
     flow.className = 'diagram-flow';
     diagram.steps.forEach((step, index) => {
