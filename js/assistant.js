@@ -37,11 +37,33 @@
       .replace(/[{}]/g, '');
   }
 
+  const APPROVED_EDUCATIONAL_HOSTS = [
+    'khanacademy.org',
+    'bbc.co.uk',
+    'bbc.com',
+    'phet.colorado.edu',
+    'duolingo.com',
+    'coursera.org',
+    'ck12.org',
+    'openstax.org',
+    'britannica.com',
+    'quizlet.com',
+    'nationalgeographic.com',
+    'education.gov.ng',
+    'waeconline.org.ng',
+    'neco.gov.ng'
+  ];
+
   function getSafeExternalUrl(candidate) {
     try {
       const parsed = new URL(candidate);
       if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
       if (parsed.username || parsed.password) return null;
+      const hostname = parsed.hostname.toLowerCase();
+      const isApprovedHost = APPROVED_EDUCATIONAL_HOSTS.some(host =>
+        hostname === host || hostname.endsWith('.' + host)
+      );
+      if (!isApprovedHost) return null;
       return parsed.href;
     } catch (_) {
       return null;
