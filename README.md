@@ -8,7 +8,7 @@
 
 AI EduConnect Africa is an education technology project developing accessible digital learning support and responsible AI assistance for learners across Africa.
 
-> **Current implementation status:** The public GitHub Pages website is built with HTML, CSS and JavaScript. Its Learning Assistant sends learner questions to the project API hosted on Render. The FastAPI backend supports server-configured AI providers, including Gemini, and returns generated answers to the website. The project has reached the live-AI integration milestone; the next milestone is Phase 3 learner testing and quality assurance. A successful integration test does not establish curriculum alignment, educational effectiveness, production readiness or suitability for unsupervised use by children. The project does not currently provide learner accounts or a project database.
+> **Current implementation status:** The public GitHub Pages website is built with HTML, CSS and JavaScript. Its Learning Assistant sends learner questions to the project API hosted on Render. The FastAPI backend supports server-configured AI providers, including Gemini, and returns generated answers to the website. The project has reached the live-AI integration milestone and completed initial manual MVP functional testing, with consolidated team reports prepared. Ongoing work includes broader subject and curriculum review, accessibility, security, deployment verification and evaluation. These tests do not establish educational effectiveness or full curriculum alignment. A successful integration test does not establish curriculum alignment, educational effectiveness, production readiness or suitability for unsupervised use by children. The project does not currently provide learner accounts or a project database.
 
 ## Contents
 
@@ -143,8 +143,9 @@ See [Research Protocol](docs/RESEARCH_PROTOCOL.md) and [Publication Plan](docs/P
 
 This project is licensed under the [Apache License, Version 2.0](LICENSE). You may obtain a copy of the License at https://www.apache.org/licenses/LICENSE-2.0.
 
-### Phase 3 — Learner testing and quality assurance
-- [ ] Test Mathematics, English, Biology, Chemistry, Physics, Business Studies and Civic Education.
+### Phase 3 — MVP testing and ongoing quality assurance
+- [x] Complete initial manual MVP functional testing and prepare consolidated team testing reports.
+- [ ] Extend documented coverage across all 22 Learning Hub subjects, learner levels and curriculum outcomes.
 - [ ] Evaluate explanations for secondary, polytechnic and university learning levels.
 - [ ] Test accuracy, clarity, age-appropriateness, safety and refusal behaviour.
 - [ ] Test mobile usability, accessibility and performance on low-bandwidth connections.
@@ -193,7 +194,7 @@ The current prototype has no build step or package installation requirement.
 2. Open `index.html` in a modern web browser, or serve the folder with a local static web server.
 3. Test the sample Learning Assistant questions and responsive layout.
 
-Do not enter personal, private, financial, educational-record, health or other sensitive information into the demo.
+Do not enter personal, private, financial, educational-record, health or other sensitive information into the live assistant. Questions and supported uploads are sent to the configured AI provider through the backend; review the provider's current data-processing terms before use.
 
 ## Contributing
 
