@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'self'; script-src 'self'">
+  <meta name="description" content="Privacy notice for AI EduConnect Africa, including learner questions, AI processing and file uploads.">
+  <title>Privacy Notice | AI EduConnect Africa</title>
+  <link rel="stylesheet" href="css/privacy.css">
+</head>
+<body>
+  <header><a href="index.html">AI EduConnect Africa</a><nav><a href="index.html">Home</a><a href="learning-hub.html">Learning Hub</a></nav></header>
+  <main>
+    <p class="eyebrow">Privacy and learner safety</p>
+    <h1>Privacy Notice</h1>
+    <p class="updated">Last updated: 28 December 2026</p>
+    <p>This notice explains how the current AI EduConnect Africa website and Learning Assistant process information. It describes the current MVP; it is not a legal compliance certification or a promise about the independent practices of hosting and AI providers.</p>
+    <h2>1. Who operates the service</h2>
+    <p>AI EduConnect Africa is an education technology project maintained through its public <a href="https://github.com/kswisskanopoly/AI-EduConnect-Africa">GitHub repository</a>. The public website is hosted on GitHub Pages and its assistant API is hosted separately on Render.</p>
+    <h2>2. Information you submit</h2>
+    <ul>
+      <li><strong>Questions and prompts:</strong> Text you submit to the Learning Assistant is sent over HTTPS to the project's Render backend and forwarded to the AI provider configured by the project maintainer.</li>
+      <li><strong>Files:</strong> If you use the upload or scan control, one PDF, JPEG, PNG or WEBP file of up to 3 MiB may be sent for analysis. The backend checks the declared media type and basic file signature.</li>
+      <li><strong>Voice output:</strong> The Speak control uses the browser's text-to-speech capability to read displayed answers. The current interface does not need microphone access to speak answers.</li>
+      <li><strong>Technical information:</strong> The application access log records request method, API path and response status. Hosting providers may independently process IP addresses, device information, timestamps, security events and other service metadata.</li>
+    </ul>
+    <h2>3. AI processing and third parties</h2>
+    <p>The current backend is configured to use the AI provider selected in its private server settings. When Gemini is selected, submitted questions and supported file contents are sent to Google's Gemini API for processing. Google's own privacy, security, retention and service terms apply. Read <a href="https://ai.google.dev/gemini-api/terms">Gemini API terms</a> and <a href="https://policies.google.com/privacy">Google's privacy policy</a>.</p>
+    <p>GitHub Pages and Render also process information needed to host, secure and operate the website and API. Their own terms and privacy notices apply. The project does not control or independently verify every provider-side retention or processing practice.</p>
+    <h2>4. Storage and retention</h2>
+    <p>The current MVP does not provide learner accounts, a project database or a server-side chat-history feature. The application does not intentionally save submitted questions or uploads to persistent project storage. Multipart uploads may be held temporarily in framework-managed spooled storage while a request is processed; the application reads the bounded file into memory and forwards it for AI analysis.</p>
+    <p>Technical logs and provider-side records may be retained under the hosting and AI providers' own policies. Do not assume that information sent to a third-party provider is immediately deleted after an answer is returned. The project currently has no in-app account or chat-history deletion function.</p>
+    <h2>5. Children and sensitive information</h2>
+    <p>The project is designed to support learners, including secondary-school learners. Teachers, schools and parents should provide age-appropriate guidance and supervision. Do not submit a learner's full name, home address, phone number, passwords, identity numbers, school records, health information, private correspondence or other sensitive personal data.</p>
+    <p>Before the project conducts research with children, creates learner accounts or collects identifiable learner information, it must establish appropriate safeguarding, age and consent processes, parental or guardian involvement where required, data minimisation and retention controls. Nothing in this notice replaces those requirements.</p>
+    <h2>6. Your choices and requests</h2>
+    <p>You can choose not to use the assistant or not to upload a file. Avoid including personal information in questions. Because questions and files may be processed by third-party providers, the project cannot promise to retrieve or delete provider-held copies on your behalf. For a privacy question or request concerning the project, contact the maintainers through the <a href="https://github.com/kswisskanopoly/AI-EduConnect-Africa">project repository</a>. Requests concerning information held by Google or another provider may also need to be directed to that provider.</p>
+    <h2>7. Accuracy and educational use</h2>
+    <p>AI-generated explanations can be incomplete or inaccurate. Check important information against your teacher, current syllabus, textbooks and trusted sources. The Learning Assistant is an educational aid, not a replacement for teachers or professional advice.</p>
+    <h2>8. Changes to this notice</h2>
+    <p>This notice will be updated when the project's data flows, providers, accounts, analytics, storage, upload handling or legal requirements change. The date at the top indicates the latest revision.</p>
+    <p><a href="index.html">Return to AI EduConnect Africa</a></p>
+  </main>
+  <footer>AI EduConnect Africa · Nigeria</footer>
+</body>
+</html>
