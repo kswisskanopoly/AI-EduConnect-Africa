@@ -8,7 +8,7 @@
 
 AI EduConnect Africa is an education technology project developing accessible digital learning support and responsible AI assistance for learners across Africa.
 
-> **Current implementation status:** The public GitHub Pages website is built with HTML, CSS and JavaScript. Its Learning Assistant sends learner questions to the project API hosted on Render. The FastAPI backend supports server-configured AI providers, including Gemini, and returns generated answers to the website. The project has reached the live-AI integration milestone and completed initial manual MVP functional testing, with consolidated team reports prepared. Ongoing work includes broader subject and curriculum review, accessibility, security, deployment verification and evaluation. These tests do not establish educational effectiveness or full curriculum alignment. A successful integration test does not establish curriculum alignment, educational effectiveness, production readiness or suitability for unsupervised use by children. The project does not currently provide learner accounts or a project database.
+> **Current implementation status:** The public GitHub Pages website is built with HTML, CSS and JavaScript. Its Learning Assistant sends learner questions to the project API hosted on Render. The FastAPI backend supports server-configured AI providers, including Gemini, and returns generated answers to the website. The project has reached the live-AI integration milestone. The team completed its MVP subject-testing phase across 22 Learning Hub subjects during 26–28 December 2026. Igbo and Yoruba language improvements were subsequently deployed. The completed testing record documents subject coverage and observed behaviour; it does not establish measured learning gains, universal pass rates, independent certification of every answer or full WAEC/NECO curriculum alignment. A successful integration test does not establish curriculum alignment, educational effectiveness, production readiness or suitability for unsupervised use by children. The project does not currently provide learner accounts or a project database.
 
 ## Contents
 
@@ -145,11 +145,11 @@ This project is licensed under the [Apache License, Version 2.0](LICENSE). You m
 
 ### Phase 3 — MVP testing and ongoing quality assurance
 - [x] Complete initial manual MVP functional testing and prepare consolidated team testing reports.
-- [ ] Extend documented coverage across all 22 Learning Hub subjects, learner levels and curriculum outcomes.
+- [x] Complete the MVP subject-testing phase across all 22 Learning Hub subjects (26–28 December 2026); see [ATF MVP Validation Summary](docs/ATF_MVP_VALIDATION_SUMMARY.md).
 - [ ] Evaluate explanations for secondary, polytechnic and university learning levels.
 - [ ] Test accuracy, clarity, age-appropriateness, safety and refusal behaviour.
 - [ ] Test mobile usability, accessibility and performance on low-bandwidth connections.
-- [ ] Record test cases, results, defects and fixes before making broader readiness claims.
+- [x] Consolidate the completed MVP testing record and document evidence boundaries; continue targeted improvements based on findings.
 - [ ] Establish appropriate consent, safeguarding and ethics procedures before any testing involving minors.
 
 ### Future product development
