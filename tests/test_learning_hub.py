@@ -40,6 +40,17 @@ class LearningHubTests(unittest.TestCase):
                 self.assertIn(marker, ASSISTANT)
             self.assertIn(markers[3], VISUAL_CSS)
 
+    def test_igbo_diagram_labels_all_digraphs_and_distinguishes_diacritics(self):
+        for marker in (
+            "Standard 36-letter alphabet",
+            "CH · GB · GH · GW · KP · KW · NW · NY · SH",
+            "UNDERDOTTED VOWELS: Ị · Ọ · Ụ",
+            "Ṅ has a DOT ABOVE the N",
+            "I ≈ “ee” in see · Ị ≈ “i” in sit",
+            "Ụtụtụ ọma",
+        ):
+            self.assertIn(marker, ASSISTANT)
+
     def test_markdown_renderer_handles_entities_quotes_and_display_math(self):
         for marker in (
             "function decodeMarkdownEntities",
