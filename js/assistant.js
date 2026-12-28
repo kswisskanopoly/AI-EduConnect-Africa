@@ -1023,7 +1023,7 @@
         if (!response.ok) {
           const message = typeof data.detail === 'string' ? data.detail : '';
           if (response.status === 429) throw new Error('Too many questions were sent in a short time. Please wait a moment and try again.');
-          if (response.status >= 500) throw new Error(message || 'The AI service is temporarily unavailable. Please try again shortly.');
+          if (response.status >= 500) { setAssistantConnection('unavailable', 'RETRY', 'AI service is temporarily unavailable'); throw new Error(message || 'The AI service is temporarily unavailable. Please try again shortly.'); }
           throw new Error(message || 'Your question could not be processed. Please check it and try again.');
         }
         if (typeof data.answer !== 'string' || !data.answer.trim()) {
@@ -1061,7 +1061,7 @@
     try {
       const response = await fetch(FILE_API_URL, { method: 'POST', body, signal: controller.signal, mode: 'cors', credentials: 'omit' });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.detail || 'The file could not be processed. Please try another file.');
+      if (!response.ok) { if (response.status >= 500) setAssistantConnection('unavailable', 'RETRY', 'AI service is temporarily unavailable'); throw new Error(data.detail || 'The file could not be processed. Please try another file.'); }
       if (typeof data.answer !== 'string' || !data.answer.trim()) throw new Error('The assistant returned an empty answer. Please try again.');
       return data.answer;
     } catch (error) {
