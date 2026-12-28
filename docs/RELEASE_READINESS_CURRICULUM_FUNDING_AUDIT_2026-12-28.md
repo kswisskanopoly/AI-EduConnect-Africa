@@ -167,7 +167,7 @@ Official sources:
 
 ### Apple App Store
 
-- Public distribution requires Apple Developer Program membership, currently US$99 per year. A free Apple developer account can be used for learning and some device testing, but not public App Store distribution.
+- Public distribution requires Apple Developer Program membership, currently US$99 per year. A free Apple developer account can be used for learning and some device testing, but not public App Store distribution. Apple says qualifying nonprofits, accredited educational institutions and government entities may request a fee waiver; this could be explored through a genuine eligible institutional partner, not by misrepresenting the project.
 - Apple Guideline 4.2 requires an app to offer features, content and UI beyond a repackaged website. A thin WebView wrapper is not a safe submission strategy.
 - Apple requires an accessible in-app privacy policy and privacy-policy URL in App Store Connect, with data uses, third-party sharing, retention and deletion procedures clearly explained.
 - Apple's rules require explicit permission before sharing personal data with third-party AI.
@@ -193,13 +193,13 @@ This is an opportunity screen, not a guarantee of eligibility or award. Confirm 
 
 | Opportunity | Current status and value | Fit / eligibility caution |
 |---|---|---|
-| GETAccelerated Cohort 5 (Grooming Endowment Trust) | Open; deadline 17 January 2027; free application. Five ventures receive ₦1 million bootcamp grants each; total programme pool ₦55 million, with competitive ₦30 million and ₦20 million showcase awards. | Nigerian deep-tech ventures need a working PoC, real technical differentiation, at least one technically qualified founder/core team member, legitimate IP access and commercial potential. A software wrapper around a third-party LLM may be a weak deep-tech fit without stronger proprietary technology and a technical lead. |
+| GETAccelerated Cohort 5 (Grooming Endowment Trust) | Open; deadline 17 January 2027; free application. Five ventures receive ₦1 million bootcamp grants each; total programme pool ₦55 million, with competitive ₦30 million and ₦20 million showcase awards. | Nigerian deep-tech ventures need a working PoC, scientific/engineering differentiation, at least one technically qualified founder/core team member, legitimate IP access and commercial potential. GET's own public communication states that pure AI software applications do not qualify. AI EduConnect Africa currently appears to be an AI education software product built on a third-party LLM, so it is **not a good fit as currently constituted**. Do not apply unless GET confirms that a separately demonstrable proprietary/deep-tech component qualifies. |
 | Echoing Green Talent Platform | Free, year-round entry; submit by 31 March 2027 for the first intake. | Founder-led social innovation; no incorporation required. This is not the Fellowship application and provides no immediate grant, but accepted members can be invited to apply when the Fellowship opens. |
 | Student Venture Capital Grant (Federal Ministry of Education) | Current application portal advertises up to ₦50 million in milestone-based grant funding. | Applicant/team must include a currently enrolled Nigerian tertiary student at 300 level or equivalent as team lead, and the project/business must have CAC registration. The project founder is not currently known to meet the student-lead requirement; a qualified student partner could be explored. |
 | ACE Innovate Phase 2 Lot A (Nigeria) | Open EOI; deadline 7 January 2027. | Institutional programme for eligible Nigerian universities/centres and partnerships, not a direct individual startup grant. A public university/polytechnic must lead and meet the country-sector and institutional criteria. |
 
 Official links:
-- GETAccelerated: https://getgrantprogram.groomingendowment.org/acceleratedEvents
+- GETAccelerated: https://getgrantprogram.groomingendowment.org/acceleratedEvents (official application portal); GET's public LinkedIn notice says pure AI software applications do not qualify.
 - Echoing Green Talent Platform: https://echoinggreen.org/fellowship/talent-platform/
 - Student Venture Capital Grant: https://svcg.education.gov.ng/
 - ACE Innovate portal: https://proposals.ace.aau.org/
@@ -208,9 +208,9 @@ Official links:
 
 | Programme | Benefit | Main conditions / caution |
 |---|---|---|
-| Microsoft for Startups | Up to US$200 immediate Azure credits; potential increases up to US$150,000 based on progress and eligibility. | Requires a private, for-profit software startup and registered startup details. Credits are not cash; Azure usage can incur charges after credits or outside eligible services. |
+| Microsoft for Startups | US$200 starter credits are available on the no-referral route; potential increases up to US$150,000 based on progress and eligibility. | Requires a privately held, for-profit company that owns the software product and registered startup details. Azure setup asks for payment information and the sponsorship converts to pay-as-you-go when credits expire or are used; it is not a zero-risk free hosting plan. |
 | NVIDIA Inception | Free membership, technical learning, partner offers, potential cloud-credit offers, investor ecosystem access. | Company must be officially incorporated, under 10 years old, actively founder-operated, with a clear use case for NVIDIA technology. |
-| Google for Startups Cloud Program | Pre-funded builder access; eligible startups may qualify for up to US$350,000 in Cloud credits over two years. | Higher credit tier is for eligible Pre-Seed to Series A startups. Credits cover eligible first-party Google Cloud products; do not assume they pay for direct Gemini API calls through AI Studio. |
+| Google for Startups Cloud Program | Pre-funded builders may qualify for the US$2,000 Start tier; eligible funded startups may qualify for US$200,000–US$350,000 in Cloud credits over two years. | Start tier requires a working MVP, business model, a company founded within two years and plans to seek venture funding. The funded tiers require Pre-Seed to Series A backing and company age criteria. The application asks for a billing account and business email matching the public website domain. The current GitHub Pages domain and absence of a verified project-domain email are practical blockers. Do not assume credits cover direct Gemini API calls through AI Studio. |
 | AWS Activate Founders | Up to US$5,000 in AWS credits (starts at US$1,000 for eligible founders). | Requires an AWS account on a Paid Tier Plan and other startup criteria. This is not zero-risk free hosting; avoid migration or paid usage without an approved budget. |
 
 Official links:
