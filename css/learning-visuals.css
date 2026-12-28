@@ -89,4 +89,4 @@
 
 
 /* Explicit, accessible consent before sending learner content to a third-party AI provider. */
-.ai-processing-consent{grid-column:1/-1;display:flex;align-items:flex-start;gap:.65rem;padding:.75rem .85rem;border:1px solid #c9d9e8;border-radius:12px;background:#f4f8fc;color:#263b50;font-size:.88rem;line-height:1.5}.ai-processing-consent input{flex:0 0 auto;width:18px;height:18px;margin-top:.2rem;accent-color:#145da0}.ai-processing-consent a{color:#145da0;text-decoration:underline}.ai-processing-consent:focus-within{outline:2px solid #145da0;outline-offset:2px}
+.ai-processing-consent{grid-column:1/-1;width:100%;flex-basis:100%;display:flex;align-items:flex-start;gap:.65rem;padding:.75rem .85rem;border:1px solid #c9d9e8;border-radius:12px;background:#f4f8fc;color:#263b50;font-size:.88rem;line-height:1.5}.ai-processing-consent input{flex:0 0 auto;width:18px;height:18px;margin-top:.2rem;accent-color:#145da0}.ai-processing-consent a{color:#145da0;text-decoration:underline}.ai-processing-consent:focus-within{outline:2px solid #145da0;outline-offset:2px}
