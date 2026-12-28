@@ -63,8 +63,9 @@ class FakeAsyncClient:
         assert "high (acute accent" in prompt
         assert "Ẹ káàárọ̀ (good morning)" in prompt
         assert "For Igbo language lessons" in prompt
-        assert "commonly taught 36-letter alphabet" in prompt
-        assert "Ị, Ọ, Ụ and Ṅ" in prompt
+        assert "standard 36-letter alphabet accurately" in prompt
+        assert "Preserve the underdots in Ị, Ọ and Ụ" in prompt
+        assert "Ṅ has a dot ABOVE the N" in prompt
         assert "Ndewo (hello)" in prompt
         assert "tone marks may be omitted" in prompt
 assert "The eight vowels are A, E, I, Ị, O, Ọ, U and Ụ" in prompt
