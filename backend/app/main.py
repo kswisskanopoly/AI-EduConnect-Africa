@@ -207,7 +207,7 @@ async def assistant_status() -> AssistantStatusResponse:
         message=(
             "The selected AI provider is configured. Provider connectivity is "
             "checked only when a learner request is processed. This status check "
-            "does not make an AI request. The existing website prototype remains separate."
+            "does not contact the provider. Connectivity is confirmed only after a learner request succeeds."
             if configured
             else "Live AI is not configured. No learner question is sent to an "
             "AI provider until valid server-side settings are supplied."
