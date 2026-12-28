@@ -40,6 +40,23 @@ class LearningHubTests(unittest.TestCase):
                 self.assertIn(marker, ASSISTANT)
             self.assertIn(markers[3], VISUAL_CSS)
 
+    def test_yoruba_diagram_shows_full_alphabet_and_tone_contrasts(self):
+        for marker in (
+            "STANDARD 25-LETTER ALPHABET",
+            "A   B   D   E   Ẹ",
+            "F   G   GB   H   I",
+            "SEVEN ORAL VOWELS",
+            "ọkọ",
+            "ọkọ́",
+            "ọkọ̀",
+            "ọ̀kọ̀",
+            "husband",
+            "vehicle",
+            "spear",
+            "GB is one consonant digraph",
+        ):
+            self.assertIn(marker, ASSISTANT)
+
     def test_igbo_diagram_labels_all_digraphs_and_distinguishes_diacritics(self):
         for marker in (
             "Standard 36-letter alphabet",

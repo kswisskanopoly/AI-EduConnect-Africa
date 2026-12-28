@@ -59,7 +59,10 @@ class FakeAsyncClient:
         assert "Technical Drawing" in prompt
         assert "Hausa, French and Arabic" in prompt
         assert "For Yoruba language lessons" in prompt
-        assert "seven oral vowels A E Ẹ I O Ọ U" in prompt
+        assert "The seven oral vowels are A, E, Ẹ, I, O, Ọ and U" in prompt
+        assert "all 25 standard alphabet entries in this order: A B D E Ẹ F G GB H I J K L M N O Ọ P R S Ṣ T U W Y" in prompt
+        assert "GB as one consonant digraph/alphabet entry" in prompt
+        assert "ọkọ (husband, mid-mid), ọkọ́ (hoe, mid-high), ọkọ̀ (vehicle, mid-low), and ọ̀kọ̀ (spear, low-low)" in prompt
         assert "high (acute accent" in prompt
         assert "Ẹ káàárọ̀ (good morning)" in prompt
         assert "For Igbo language lessons" in prompt

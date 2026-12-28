@@ -800,9 +800,9 @@
   function createYorubaAlphabetDiagram() {
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 900 440');
+    svg.setAttribute('viewBox', '0 0 900 590');
     svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', 'Yoruba learning diagram showing seven vowels A E Ẹ I O Ọ U, consonant digraph GB, high low and mid tones, and greetings Ẹ káàárọ̀, Báwo ni, Mo wà dáadáa and Ẹ ṣé.');
+    svg.setAttribute('aria-label', 'Standard Nigerian Yoruba alphabet with all 25 entries, seven oral vowels, 18 consonant entries including GB, underdotted Ẹ Ọ Ṣ, and tone contrasts: ọkọ husband, ọkọ́ hoe, ọkọ̀ vehicle, ọ̀kọ̀ spear.');
     svg.classList.add('yoruba-language-diagram');
     const add = (tag, attrs, value) => {
       const node = document.createElementNS(ns, tag);
@@ -811,42 +811,53 @@
       svg.appendChild(node);
       return node;
     };
-    const label = (x, y, value, size = 20, fill = '#153c5b', weight = 700) =>
+    const label = (x, y, value, size = 18, fill = '#153c5b', weight = 700) =>
       add('text', { x, y, 'text-anchor': 'middle', 'font-size': size, fill, 'font-weight': weight }, value);
-    add('rect', { x: 0, y: 0, width: 900, height: 440, rx: 18, fill: '#f5f9fc' });
-    label(450, 38, 'ÈDÈ YORÙBÁ · YORUBA LANGUAGE', 23, '#153c5b', 800);
-    label(450, 72, 'Seven oral vowels', 17, '#52677b', 700);
+    add('rect', { x: 0, y: 0, width: 900, height: 590, rx: 18, fill: '#f5f9fc' });
+    label(450, 34, 'ÈDÈ YORÙBÁ · STANDARD 25-LETTER ALPHABET', 22, '#153c5b', 800);
+    label(450, 63, 'Seven oral vowels · 18 consonant entries (GB counts as one digraph)', 15, '#52677b', 650);
+    const rows = [
+      'A   B   D   E   Ẹ',
+      'F   G   GB   H   I',
+      'J   K   L   M   N',
+      'O   Ọ   P   R   S',
+      'Ṣ   T   U   W   Y'
+    ];
+    rows.forEach((row, index) => {
+      add('rect', { x: 70, y: 82 + index * 38, width: 760, height: 32, rx: 7, fill: index % 2 ? '#edf4f8' : '#e4eff6', stroke: '#c5d9e7' });
+      add('text', { x: 450, y: 105 + index * 38, 'text-anchor': 'middle', 'font-size': 19, fill: '#153c5b', 'font-weight': 750 }, row);
+    });
+    label(450, 292, 'SEVEN ORAL VOWELS', 16, '#52677b', 800);
     const vowels = ['A','E','Ẹ','I','O','Ọ','U'];
     vowels.forEach((v, i) => {
-      const x = 68 + i * 110;
-      add('rect', { x, y: 88, width: 82, height: 54, rx: 10, fill: ['Ẹ','Ọ'].includes(v) ? '#fff0d9' : '#e7f1f8', stroke: '#c5d9e7' });
-      label(x + 41, 124, v, 27, '#153c5b', 800);
+      const x = 58 + i * 112;
+      add('rect', { x, y: 305, width: 88, height: 42, rx: 8, fill: ['Ẹ','Ọ'].includes(v) ? '#fff0d9' : '#e7f1f8', stroke: '#c5d9e7' });
+      label(x + 44, 333, v, 23, '#153c5b', 800);
     });
-    label(450, 181, 'GB', 28, '#153c5b', 800);
-    label(450, 207, 'One consonant digraph · preserve Ẹ, Ọ and Ṣ in writing', 15, '#52677b', 600);
-    label(450, 249, 'THREE TONES', 17, '#52677b', 800);
+    label(450, 373, 'THREE TONES · tone marks change meaning', 17, '#52677b', 800);
     const tones = [
-      { x: 165, mark: 'á', name: 'High tone', detail: 'Acute accent' },
-      { x: 450, mark: 'à', name: 'Low tone', detail: 'Grave accent' },
-      { x: 735, mark: 'a', name: 'Mid tone', detail: 'Usually unmarked' }
+      { x: 150, mark: 'á', name: 'High', detail: 'Acute accent' },
+      { x: 450, mark: 'à', name: 'Low', detail: 'Grave accent' },
+      { x: 750, mark: 'a', name: 'Mid', detail: 'Usually unmarked' }
     ];
     tones.forEach(t => {
-      add('rect', { x: t.x - 112, y: 264, width: 224, height: 65, rx: 11, fill: '#e7f1f8', stroke: '#c5d9e7' });
-      label(t.x, 293, t.mark, 25, '#153c5b', 800);
-      label(t.x, 317, t.name + ' · ' + t.detail, 13, '#52677b', 600);
+      add('rect', { x: t.x - 100, y: 384, width: 200, height: 55, rx: 10, fill: '#e7f1f8', stroke: '#c5d9e7' });
+      label(t.x, 409, t.mark, 22, '#153c5b', 800);
+      label(t.x, 429, t.name + ' · ' + t.detail, 12, '#52677b', 650);
     });
-    label(450, 365, 'PRACTISE A POLITE GREETING', 16, '#52677b', 800);
-    const cards = [
-      { x: 24, title: 'Ẹ káàárọ̀', detail: 'Good morning' },
-      { x: 246, title: 'Báwo ni?', detail: 'How are you?' },
-      { x: 468, title: 'Mo wà dáadáa', detail: 'I am fine' },
-      { x: 690, title: 'Ẹ ṣé', detail: 'Thank you' }
+    label(450, 463, 'SAME LETTERS · DIFFERENT TONES · DIFFERENT MEANINGS', 14, '#52677b', 800);
+    const contrasts = [
+      { x: 25, word: 'ọkọ', meaning: 'husband', tone: 'mid · mid' },
+      { x: 245, word: 'ọkọ́', meaning: 'hoe', tone: 'mid · high' },
+      { x: 465, word: 'ọkọ̀', meaning: 'vehicle', tone: 'mid · low' },
+      { x: 685, word: 'ọ̀kọ̀', meaning: 'spear', tone: 'low · low' }
     ];
-    cards.forEach(card => {
-      add('rect', { x: card.x, y: 378, width: 186, height: 50, rx: 10, fill: '#fff0d9', stroke: '#d8c49f' });
-      label(card.x + 93, 399, card.title, 17, '#153c5b', 800);
-      label(card.x + 93, 418, card.detail, 12, '#52677b', 600);
+    contrasts.forEach(item => {
+      add('rect', { x: item.x, y: 475, width: 190, height: 58, rx: 9, fill: '#fff0d9', stroke: '#d8c49f' });
+      label(item.x + 95, 499, item.word, 21, '#153c5b', 800);
+      label(item.x + 95, 518, item.meaning + ' · ' + item.tone, 11.5, '#52677b', 650);
     });
+    label(450, 559, 'Keep Ẹ, Ọ and Ṣ underdots; GB is one consonant digraph. Mid tone is normally unmarked.', 13, '#52677b', 650);
     return svg;
   }
 
