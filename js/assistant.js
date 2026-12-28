@@ -853,9 +853,9 @@
   function createIgboAlphabetDiagram() {
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 900 470');
+    svg.setAttribute('viewBox', '0 0 900 550');
     svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', 'Igbo language learning diagram showing the commonly taught 36-letter alphabet, special letters Ị Ọ Ụ Ṅ, and a short greeting exchange: Ndewo, Kedu, Ọ dị m mma, Daalụ.');
+    svg.setAttribute('aria-label', 'Igbo language learning diagram showing all 36 standard alphabet entries, eight vowels, nine consonant digraphs, the underdotted vowels Ị Ọ Ụ, dot-above Ṅ, I and Ị pronunciation guidance, and everyday greetings.');
     svg.classList.add('igbo-alphabet-diagram');
     const add = (tag, attrs, value) => {
       const node = document.createElementNS(ns, tag);
@@ -865,29 +865,40 @@
       return node;
     };
     const label = (x, y, value, size = 19, fill = '#153c5b', weight = 700) =>
-      add('text', { x, y, 'text-anchor': 'middle', 'font-size': size, fill, 'font-weight': weight }, value);
-    add('rect', { x: 0, y: 0, width: 900, height: 470, rx: 18, fill: '#f5f9fc' });
-    label(450, 38, 'IGBO · ASỤ̀SỤ̀ ÌGBÒ', 23, '#153c5b', 800);
-    label(450, 70, 'Commonly taught 36-letter alphabet', 17, '#52677b', 700);
+      add('text', { x, y, 'text-anchor': 'middle', 'font-size': size, fill, 'font-weight': weight });
+    add('rect', { x: 0, y: 0, width: 900, height: 550, rx: 18, fill: '#f5f9fc' });
+    label(450, 34, 'IGBO · ASỤ̀SỤ̀ ÌGBÒ', 23, '#153c5b', 800);
+    label(450, 62, 'Standard 36-letter alphabet · 8 vowels + 28 consonants', 16, '#52677b', 700);
     const letters = ['A','B','CH','D','E','F','G','GB','GH','GW','H','I','Ị','J','K','KP','KW','L','M','N','Ṅ','NW','NY','O','Ọ','P','R','S','SH','T','U','Ụ','V','W','Y','Z'];
     letters.forEach((letter, index) => {
       const col = index % 9, row = Math.floor(index / 9);
-      const x = 30 + col * 94, y = 94 + row * 55;
-      add('rect', { x, y, width: 78, height: 40, rx: 8, fill: ['Ị','Ọ','Ụ','Ṅ'].includes(letter) ? '#fff0d9' : '#e7f1f8', stroke: ['Ị','Ọ','Ụ','Ṅ'].includes(letter) ? '#c88928' : '#c5d9e7' });
-      label(x + 39, y + 27, letter, 20, '#153c5b', 800);
+      const x = 30 + col * 94, y = 78 + row * 48;
+      const underdotted = ['Ị','Ọ','Ụ'].includes(letter);
+      const dotAbove = letter === 'Ṅ';
+      add('rect', { x, y, width: 78, height: 36, rx: 8, fill: underdotted ? '#fff0d9' : dotAbove ? '#f0eafb' : '#e7f1f8', stroke: underdotted ? '#c88928' : dotAbove ? '#9b83c8' : '#c5d9e7' });
+      label(x + 39, y + 25, letter, 19, '#153c5b', 800);
     });
-    label(450, 342, 'PRACTISE A SHORT GREETING', 17, '#52677b', 800);
+    label(450, 288, 'CONSONANT DIGRAPHS · EACH COUNTS AS ONE LETTER', 14, '#52677b', 800);
+    label(450, 312, 'CH · GB · GH · GW · KP · KW · NW · NY · SH', 19, '#153c5b', 800);
+    add('rect', { x: 28, y: 328, width: 410, height: 56, rx: 10, fill: '#fff0d9', stroke: '#d8c49f' });
+    label(233, 350, 'UNDERDOTTED VOWELS: Ị · Ọ · Ụ', 15, '#153c5b', 800);
+    label(233, 372, 'Ṅ has a DOT ABOVE the N', 14, '#6b4c91', 700);
+    add('rect', { x: 462, y: 328, width: 410, height: 56, rx: 10, fill: '#e7f1f8', stroke: '#c5d9e7' });
+    label(667, 350, 'I ≈ “ee” in see · Ị ≈ “i” in sit', 15, '#153c5b', 800);
+    label(667, 372, 'English sound guides are approximate', 13, '#52677b', 600);
+    label(450, 411, 'EVERYDAY GREETINGS · USAGE VARIES BY CONTEXT AND DIALECT', 14, '#52677b', 800);
     const cards = [
-      { x: 28, title: 'Ndewo', detail: 'Hello', fill: '#e5f2fb' },
-      { x: 250, title: 'Kedu?', detail: 'How are you? / What?', fill: '#fff0d9' },
-      { x: 472, title: 'Ọ dị m mma.', detail: 'I am fine.', fill: '#e7f4e9' },
-      { x: 694, title: 'Daalụ', detail: 'Thank you', fill: '#f0eafb' }
+      { x: 22, title: 'Ndewo', detail: 'Hello', fill: '#e5f2fb' },
+      { x: 244, title: 'Ụtụtụ ọma', detail: 'Good morning', fill: '#fff0d9' },
+      { x: 466, title: 'Kedu?', detail: 'How are you? / What?', fill: '#e7f4e9' },
+      { x: 688, title: 'Daalụ · Biko', detail: 'Thank you · Please', fill: '#f0eafb' }
     ];
     cards.forEach(card => {
-      add('rect', { x: card.x, y: 360, width: 178, height: 82, rx: 12, fill: card.fill, stroke: '#c5d9e7', 'stroke-width': 1.5 });
-      label(card.x + 89, 391, card.title, 20, '#153c5b', 800);
-      label(card.x + 89, 419, card.detail, 13, '#52677b', 600);
+      add('rect', { x: card.x, y: 425, width: 190, height: 76, rx: 11, fill: card.fill, stroke: '#c5d9e7', 'stroke-width': 1.5 });
+      label(card.x + 95, 454, card.title, 18, '#153c5b', 800);
+      label(card.x + 95, 480, card.detail, 13, '#52677b', 600);
     });
+    label(450, 530, 'Tone marks and vowel quality can change meaning.', 13, '#52677b', 600);
     return svg;
   }
 
