@@ -12,6 +12,7 @@
     connectionText.textContent = description;
   }
   const form = document.getElementById('chatForm');
+  const aiProcessingConsent = document.getElementById('aiProcessingConsent');
   const input = document.getElementById('question');
   const submitButton = form.querySelector('button[type="submit"]');
   const API_URL = 'https://ai-educonnect-africa.onrender.com/api/v1/assistant/respond';
@@ -1100,6 +1101,11 @@
     event.preventDefault();
     const question = input.value.trim();
     if ((!question && !selectedFile) || input.disabled) return;
+    if (!aiProcessingConsent || !aiProcessingConsent.checked) {
+      addMessage('Before sending a question or file to the AI provider, please read the Privacy Notice and actively confirm the AI-processing disclosure.', 'bot');
+      aiProcessingConsent?.focus();
+      return;
+    }
     input.value = '';
     submitQuestion(question);
   });
