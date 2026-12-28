@@ -1022,7 +1022,7 @@
         const data = await response.json().catch(() => ({}));
         if (!response.ok) {
           const message = typeof data.detail === 'string' ? data.detail : '';
-          if (response.status === 429) throw new Error('Too many questions were sent in a short time. Please wait a moment and try again.');
+          if (response.status === 429) { setAssistantConnection('unavailable', 'BUSY', 'Please wait before trying again'); throw new Error('Too many questions were sent in a short time. Please wait a moment and try again.'); }
           if (response.status >= 500) { setAssistantConnection('unavailable', 'RETRY', 'AI service is temporarily unavailable'); throw new Error(message || 'The AI service is temporarily unavailable. Please try again shortly.'); }
           throw new Error(message || 'Your question could not be processed. Please check it and try again.');
         }
@@ -1042,6 +1042,7 @@
           throw new Error('The request took too long. Please try again; the service may be waking up.');
         }
         if (isNetworkError) {
+          setAssistantConnection('unavailable', 'OFFLINE', 'Unable to reach the AI service');
           throw new Error('We could not reach the learning service. Check your internet connection and try again. If this continues, the service may be temporarily unavailable.');
         }
         throw error;
@@ -1063,6 +1064,7 @@
       const data = await response.json().catch(() => ({}));
       if (!response.ok) { if (response.status >= 500) setAssistantConnection('unavailable', 'RETRY', 'AI service is temporarily unavailable'); throw new Error(data.detail || 'The file could not be processed. Please try another file.'); }
       if (typeof data.answer !== 'string' || !data.answer.trim()) throw new Error('The assistant returned an empty answer. Please try again.');
+      setAssistantConnection('live', 'LIVE AI', 'Connected · response received');
       return data.answer;
     } catch (error) {
       if (error.name === 'AbortError') { setAssistantConnection('unavailable', 'RETRY', 'AI service did not respond in time'); throw new Error('File processing took too long. Please try again.'); }
