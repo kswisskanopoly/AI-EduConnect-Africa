@@ -2,6 +2,15 @@
   'use strict';
 
   const messages = document.getElementById('messages');
+  const connectionBadge = document.getElementById('assistantConnectionBadge');
+  const connectionText = document.getElementById('assistantConnectionText');
+
+  function setAssistantConnection(state, badgeText, description) {
+    if (!connectionBadge || !connectionText) return;
+    connectionBadge.dataset.state = state;
+    connectionBadge.textContent = badgeText;
+    connectionText.textContent = description;
+  }
   const form = document.getElementById('chatForm');
   const input = document.getElementById('question');
   const submitButton = form.querySelector('button[type="submit"]');
@@ -1020,6 +1029,7 @@
         if (typeof data.answer !== 'string' || !data.answer.trim()) {
           throw new Error('The assistant returned an empty answer. Please try again.');
         }
+        setAssistantConnection('live', 'LIVE AI', 'Connected · response received');
         return data.answer;
       } catch (error) {
         lastError = error;
@@ -1055,8 +1065,8 @@
       if (typeof data.answer !== 'string' || !data.answer.trim()) throw new Error('The assistant returned an empty answer. Please try again.');
       return data.answer;
     } catch (error) {
-      if (error.name === 'AbortError') throw new Error('File processing took too long. Please try again.');
-      if (error instanceof TypeError) throw new Error('We could not reach the learning service. Check your connection and try again.');
+      if (error.name === 'AbortError') { setAssistantConnection('unavailable', 'RETRY', 'AI service did not respond in time'); throw new Error('File processing took too long. Please try again.'); }
+      if (error instanceof TypeError) { setAssistantConnection('unavailable', 'OFFLINE', 'Unable to reach the AI service'); throw new Error('We could not reach the learning service. Check your connection and try again.'); }
       throw error;
     } finally { window.clearTimeout(timeout); }
   }
