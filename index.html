@@ -161,6 +161,7 @@
           <button type="button" data-question="How do I stay safe online?">Online safety</button>
         </div>
         <form class="composer" id="chatForm">
+          <label class="ai-processing-consent" for="aiProcessingConsent"><input id="aiProcessingConsent" type="checkbox" required> <span>I agree that my question or uploaded file may be sent to the AI provider configured for this service (Google Gemini when enabled) to generate an answer. I will not include personal or sensitive information. <a href="privacy.html" target="_blank" rel="noopener noreferrer">Read the Privacy Notice</a>. If I am under 18, I will use the service with appropriate parent, guardian or teacher guidance.</span></label>
           <input id="question" type="text" maxlength="500" placeholder="Ask a learning question..." aria-label="Your learning question">
           <input id="uploadFile" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" hidden>
           <input id="scanFile" type="file" accept="image/*" capture="environment" hidden>
